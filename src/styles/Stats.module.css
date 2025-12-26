@@ -1,0 +1,40 @@
+.container {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    padding: 1rem;
+    width: 80rem;
+    height: 10rem;
+    margin-left: 5.5rem;
+  }
+  
+  .box {
+    background-color: #DFF0D8;
+    padding: 1rem 3rem;
+    border-radius: 20px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* يفصل النص عن الأيقونة */
+    direction: rtl; /* لأن النص عربي */
+  }
+  
+  .boxp {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* النص يبدأ من اليسار */
+    text-align: left;
+    line-height: 1.4;
+  }
+  
+  .icon {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .value {
+    font-weight: bold;
+    font-size: 1.5rem;
+    color: #000;
+  }
+  

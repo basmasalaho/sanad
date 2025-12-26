@@ -1,0 +1,110 @@
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import authService from "./authService";
+
+export const registerUser = createAsyncThunk(
+  "auth/register",
+  async (data, thunkAPI) => {
+    try {
+      return await authService.register(data);
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data?.message || "فشل التسجيل");
+    }
+  }
+);
+
+export const loginUser = createAsyncThunk(
+  "auth/login",
+  async (data, thunkAPI) => {
+    try {
+      return await authService.login(data);
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data?.message || "خطأ في تسجيل الدخول");
+    }
+  }
+);
+
+export const sendOtp = createAsyncThunk(
+  "auth/sendOtp",
+  async (email, thunkAPI) => {
+    try {
+      return await authService.sendOtp(email);
+    } catch (error) {
+      return thunkAPI.rejectWithValue(error.response?.data?.message || "فشل إرسال OTP");
+    }
+  }
+);
+
+export const verifyOtp = createAsyncThunk(
+  "auth/verifyOtp",
+  async (payload, thunkAPI) => {
+    try {
+      return await authService.verifyOtp(payload);
+    } catch (error) {
+      return thunkAPI.rejectWithValue("فشل التحقق من OTP");
+    }
+  }
+);
+
+export const logoutUser = createAsyncThunk("auth/logout", async () => {
+  return await authService.logout();
+});
+
+const authSlice = createSlice({
+  name: "auth",
+  initialState: { user: null, isLoading: false, error: null },
+  reducers: {},
+  extraReducers: (builder) => {
+    builder
+      // register
+      .addCase(registerUser.pending, (s) => {
+        s.isLoading = true;
+        s.error = null;
+      })
+      .addCase(registerUser.fulfilled, (s) => {
+        s.isLoading = false;
+      })
+      .addCase(registerUser.rejected, (s, a) => {
+        s.isLoading = false;
+        s.error = a.payload;
+      })
+
+      // login
+      .addCase(loginUser.pending, (s) => {
+        s.isLoading = true;
+        s.error = null;
+      })
+      .addCase(loginUser.fulfilled, (s, a) => {
+        s.isLoading = false;
+        s.user = a.payload.user;
+      })
+      .addCase(loginUser.rejected, (s, a) => {
+        s.isLoading = false;
+        s.error = a.payload;
+      })
+
+      // OTP
+      .addCase(sendOtp.pending, (s) => {
+        s.isLoading = true;
+        s.error = null;
+      })
+      .addCase(sendOtp.fulfilled, (s) => {
+        s.isLoading = false;
+      })
+      .addCase(sendOtp.rejected, (s, a) => {
+        s.isLoading = false;
+        s.error = a.payload;
+      })
+
+      .addCase(verifyOtp.fulfilled, (s, a) => {
+        s.user = a.payload.user;
+      })
+
+      // logout
+      .addCase(logoutUser.fulfilled, (s) => {
+        s.user = null;
+        s.error = null;
+      });
+  },
+});
+
+export default authSlice.reducer;

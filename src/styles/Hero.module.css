@@ -1,0 +1,93 @@
+:root {
+  --color-primary: #3BA040;
+  --color-secondary: #0288D1;
+  --color-gray: #666666;
+}
+
+.hero {
+  /* position: relative; */
+  background-image: url('../imgs/Hero.svg'); /* Replace with your image filename */
+  background-size: cover;
+  background-position: center;
+  border-radius: 1rem;
+  width: 1300px; /* fixed width */
+  height: 400px; /* reduced height */
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin: 0 auto; /* center horizontally */
+  overflow: hidden;
+  box-sizing: border-box; /* ensure padding and border included in width */
+  margin-left: 6rem;
+  margin-top: 8rem;
+}
+
+.overlay {
+  background-color: rgba(0, 0, 0, 0.7); /* dark transparent overlay */
+  padding: 2rem;
+  border-radius: 1rem;
+  max-width:  1300px;
+  height: 400px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+h1 {
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin-bottom: 2rem;
+  margin-top: 4.5rem;
+}
+
+p {
+  font-size: 1.25rem;
+  margin-bottom: 3rem;
+}
+
+.highlight {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.buttons {
+  display: flex;
+  gap: 2.5rem;
+  justify-content: center;
+}
+
+.btnPrimary {
+  background-color: var(--color-secondary);
+  border: none;
+  width: 180px;
+  height: 44px;
+  padding: 0.75rem 2rem;
+  border-radius: 15px;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s ease;
+}
+
+/* .btnPrimary:hover {
+  background-color: var(--color-secondary);
+} */
+
+.btnSecondary {
+
+  background-color: var(--color-primary);
+  border: none;
+  width: 180px;
+  height: 44px;
+  padding: 0.75rem 2rem;
+  border-radius: 15px;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.3s ease;
+}
+/* 
+.btnSecondary:hover {
+  background-color: var(--color-primary);
+} */

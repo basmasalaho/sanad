@@ -1,0 +1,107 @@
+.container {
+  max-width: 1100px;
+  margin: 2rem auto 4rem;
+  padding: 0 1rem;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  direction: rtl;
+}
+
+.header {
+  position: relative;
+  border-radius: 15px;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.headerImage {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  filter: brightness(0.6);
+  border-radius: 15px;
+}
+
+.title {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  color: white;
+  font-size: 2rem;
+  font-weight: 700;
+  z-index: 2;
+}
+
+.aboutText {
+  font-size: 1rem;
+  line-height: 1.7;
+  margin-bottom: 2rem;
+  color: #4a4a4a;
+}
+
+.vision {
+  margin-bottom: 3rem;
+}
+
+.vision h2 {
+  font-weight: 700;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.board {
+  margin-bottom: 2rem;
+}
+
+.boardTitle {
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: #3ba040;
+  margin-bottom: 1rem;
+}
+
+.boardMembers {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.member {
+  width: 150px;
+  text-align: center;
+}
+
+.memberImage {
+  width: 150px;
+  height: 150px;
+  border-radius: 15px;
+  object-fit: cover;
+  margin-bottom: 0.5rem;
+}
+
+.memberName {
+  font-weight: 600;
+  font-size: 1rem;
+  color: #333;
+}
+
+.topImage {
+  background-image: url('../imgs/Footer.svg'); /* adjust path if needed */
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-radius: 1rem;
+  width: 100%; /* make full width responsive */
+  max-width: 1628px; /* max width as in example */
+  height: 554px;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: right;
+  margin: 1rem auto 2rem auto;
+  overflow: hidden;
+  box-sizing: border-box;
+  padding-top: 3rem;
+}

@@ -1,0 +1,124 @@
+:root {
+  --color-primary: #3BA040;
+  --color-secondary: #0288D1;
+  --color-gray: #666666;
+}
+
+.navbar {
+  position: fixed;
+  top: 1rem;
+  left: 0;
+  right: 0;
+  transform: none;
+  z-index: 50;
+  background: white;
+  box-shadow: 0 0 15px rgba(59, 160, 64, 0.15);
+  border-radius: 9999px; /* fully rounded */
+  padding: 0.5rem 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem; /* add gap between flex items */
+  max-width: 95%;
+  margin: 0 auto;
+}
+
+/* للشاشات الكبيرة - يأخذ العرض الكامل */
+@media (min-width: 1024px) {
+  .navbar {
+    top: 0;
+    left: 0;
+    right: 0;
+    border-radius: 0;
+    max-width: 100%;
+    margin: 0;
+    padding: 0.75rem 3rem;
+  }
+}
+
+.navList {
+  display: flex;
+  gap: 3rem; /* increase gap for spacing */
+  color: var(--color-gray);
+  font-weight: 500;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex-grow: 1; /* allow nav list to grow */
+  justify-content: center; /* center nav items */
+}
+
+.navList li {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.logo {
+  width: 32px;
+  height: 32px;
+  margin-right: 4rem;
+}
+
+.dashboardButton {
+  background-color: var(--color-secondary);
+  transition: background-color 0.3s ease;
+  padding: 0.5rem 1.25rem;
+  border-radius: 9999px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  margin-left: 1rem;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.dashboardButton:hover {
+  background-color: #0277bd;
+}
+
+.loginButton {
+  background-color: var(--color-primary);
+  transition: background-color 0.3s ease;
+  padding: 0.5rem 1.25rem;
+  border-radius: 9999px;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  margin-left: 4rem;
+}
+
+.loginButton:hover {
+  background-color: var(--color-secondary);
+}
+
+@keyframes fadeInStack {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.logo ellipse {
+  animation-fill-mode: forwards;
+  animation-name: fadeInStack;
+  animation-duration: 0.6s;
+  animation-timing-function: ease;
+}
+
+.logo ellipse:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.logo ellipse:nth-child(2) {
+  animation-delay: 0.3s;
+}
+
+.logo ellipse:nth-child(3) {
+  animation-delay: 0.6s;
+}

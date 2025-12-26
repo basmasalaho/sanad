@@ -1,0 +1,85 @@
+.section {
+    text-align: right; /* ✅ محاذاة النص لليمين */
+    padding: 2rem;
+    direction: rtl;
+  }
+  
+  .header {
+    margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* ✅ النصوص بمحاذاة اليمين */
+    gap: 0.5rem;
+  }
+  
+  .title {
+    font-size: 1.5rem;
+    font-weight:500;
+    color: #222;
+    margin-bottom: 0.5rem;
+    /* ✅ إطار أنيق حول العنوان */
+    border: 2px solid #222;
+    border-radius: 30px;
+    padding: 7px 20px;
+    display: inline-block;
+    background-color: #fff;
+    width: 197px;
+    height: 38px;
+
+  }
+  
+  .subtitle {
+    font-size: 1rem;
+    color: #555;
+    margin-right: 0.3rem;
+  }
+  
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start; /* ✅ الكروت تبدأ من اليمين */
+    gap: 1.5rem;
+  }
+  
+  .card {
+    background-color: #f2f2f2;
+    border-radius: 15px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    padding: 16px;
+    width: 250px;
+    height: 230px;
+  }
+  
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .imageContainer {
+    background-color: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 1rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 220px;
+    height: 120px;
+  }
+  
+  .image {
+    width: 70%;
+    height: 50px;
+    object-fit: contain;
+  }
+  
+  .name {
+    font-weight: 600;
+    font-size: 1rem;
+    color: #333;
+    margin-top: 0.5rem;
+    text-align: center;
+  }
+  

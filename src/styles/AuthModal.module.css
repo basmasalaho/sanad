@@ -1,0 +1,299 @@
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 24px;
+  
+}
+
+.container {
+  width: 100vw;
+  min-height: 100vh;
+  background: #f5f5f5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* left green panel */
+.leftPanel {
+  width: 35%;
+  height: 100vh;
+  background: linear-gradient(180deg, #3fb14a 0%, #2fa03f 100%);
+  color: #fff;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+ 
+}
+.logo {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  background: rgba(255,255,255,0.08);
+  border-radius: 18px;
+}
+.brand {
+  font-size: 24px;
+  margin: 6px 0 0;
+}
+.subtitle {
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0.95;
+  margin-top: 4px;
+  padding: 0 6px;
+}
+
+/* right white panel (forms) */
+.rightPanel {
+  width: 65%;
+
+ 
+  position: relative;
+ 
+}
+.closeBtn {
+  position: absolute;
+  left: 14px;
+  top: 10px;
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #666;
+}
+
+/* card (white box) */
+.card {
+  width: 100%;
+  max-width: 420px;
+  
+  margin: auto auto;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid #858282;
+  padding: 18px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.06); 
+}
+.cardTitle {
+  font-size: 18px;
+  margin: 0 0 6px;
+  text-align: center;
+}
+.cardDesc {
+  font-size: 13px;
+  color: #666;
+  text-align: center;
+  margin: auto 0px;
+}
+
+/* switch */
+.toggleSwitch {
+  position: relative;
+  display: flex;
+  gap: 0;
+  border-radius: 8px;
+  background: #f5f5f5;
+  padding: 4px;
+  margin: 8px 0 14px;
+  align-items: center;
+}
+.switchOption {
+  flex: 1;
+  text-align: center;
+  padding: 8px 6px;
+  font-weight: 600;
+  cursor: pointer;
+  z-index: 2;
+  color: #666;
+}
+.switchIndicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 50%;
+  background: #fff;
+  border-radius: 6px;
+  transition: transform 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+.moveLeft { transform: translateX(0%); }
+.moveRight { transform: translateX(-96%); }
+.active { color: #2b8a32; }
+
+/* form */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+.input {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #e6e6e6;
+  font-size: 14px;
+  outline: none;
+}
+.input:focus { border-color: #bfe6c2; box-shadow: 0 0 0 3px rgba(47,160,63,0.06); }
+
+.label{
+   font-size: 14px;
+   color: #424242;
+
+}
+/* buttons */
+.primaryBtn {
+  margin-top: 2px;
+  background: #2fa03f;
+  color: #fff;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.primaryBtn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+.link {
+  color: #2fa03f;
+  cursor: pointer;
+  font-weight: 700;
+}
+.linkText {
+  background: none;
+  color: #888;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* footer text */
+.cardFooter {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 13px;
+  color: #666;
+}
+
+/* helper */
+.rowBetween {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.illustration {
+  width: 110px;
+  height: 110px;
+  margin-top: 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.85);
+  font-size: 22px;
+}
+
+/* responsive */
+@media (max-width: 920px) {
+  .container { flex-direction: column; width: 92%; max-width: 720px; }
+  .leftPanel, .rightPanel { width: 100%; }
+  .leftPanel { padding: 20px; }
+  .rightPanel { padding: 18px; }
+  .card { margin: 12px auto; }
+}
+.verifyWrapper {
+  width: 100%;
+  height: 100vh;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* الكارت */
+.verifyCard {
+  width: 320px;
+  background: #fff;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0px 2px 10px rgba(0,0,0,0.08);
+  text-align: center;
+}
+
+/* العنوان */
+.verifyTitle {
+  font-size: 18px;
+  margin-bottom: 20px;
+  font-weight: 600;
+}
+
+/* صندوق الإدخال */
+.verifyOtpBox {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+/* مربعات OTP */
+.verifyOtpInput {
+  width: 38px;
+  height: 38px;
+  font-size: 20px;
+  text-align: center;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  outline: none;
+  transition: 0.2s;
+}
+
+.verifyOtpInput:focus {
+  border-color: #53b161;
+  box-shadow: 0 0 3px rgba(83, 177, 97, 0.4);
+}
+
+/* زر تأكيد */
+.verifyBtn {
+  width: 100%;
+  height: 40px;
+  background: #28a745;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 15px;
+  cursor: pointer;
+  margin-bottom: 10px;
+  transition: 0.2s;
+}
+
+.verifyBtn:disabled {
+  background: #3aa85a;
+  opacity: 0.7;
+}
+
+.verifyBtn:hover {
+  background: #218838;
+}
+
+/* إعادة إرسال */
+.verifyResend {
+  border: none;
+  background: none;
+  margin-top: 5px;
+  color: #d9534f;
+  cursor: pointer;
+  font-size: 13px;
+}

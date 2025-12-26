@@ -1,0 +1,141 @@
+:root {
+  --color-primary: #3BA040;
+  --color-secondary: #0288D1;
+  --color-gray: #4A4A4A;
+}
+
+/* ===== Container ===== */
+.projects-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+  justify-content: center;
+  direction: rtl;
+}
+
+/* ===== Card ===== */
+.card {
+  width: 310px;
+  height: 455px;
+  background: white;
+  border-radius: 15px;
+  border: 1px solid #e0e0e0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  transition: 0.25s;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.card:hover {
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+
+/* ===== Image ===== */
+.card img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* ===== Text ===== */
+.card-title {
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-gray);
+  margin-top: 10px;
+}
+
+.card-description {
+  text-align: center;
+  color: var(--color-gray);
+  font-size: 0.95rem;
+  margin-top: 5px;
+  line-height: 1.4rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3; 
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ===== Amount ===== */
+.card-amount {
+  margin-top: 10px;
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* ===== Progress Bar ===== */
+.progress-bg {
+  background: #e5e7eb;
+  width: 100%;
+  height: 8px;
+  border-radius: 12px;
+  margin-top: 5px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 12px;
+  background: var(--color-primary);
+  width: 80%; /* dynamic */
+}
+
+/* ===== Buttons ===== */
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 15px;
+}
+
+.btn {
+  flex: 1;
+  padding: 12px 0;
+  border-radius: 10px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.button-donate {
+  background : var(--color-primary);
+}
+
+.button-donate:hover {
+  background: #2f8735;
+}
+
+.button-view {
+  background: var(--color-secondary);
+}
+
+.button-view:hover {
+  background: #006fae;
+}
+
+.projects-title {
+  margin-top: 8rem;
+  text-align: right; /* لمحاذاة النص لليمين */
+  font-weight: 600;
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-gray);
+  border: 2px solid black;
+  border-radius: 10rem; /* حواف مستديرة */
+  display: inline-block; /* لتصغير العرض حسب النص */
+  padding: 0 8px;
+ /* لمحاذاة العنصر نفسه لليمين */
+}
+
+.projects-subtitle {
+  text-align: right; /* align text to the right */
+  margin-bottom: 2.5rem;
+  color: var(--color-gray);
+}

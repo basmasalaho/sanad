@@ -1,0 +1,147 @@
+/* Container كامل الشاشة */
+.container {
+    width: 100vw;          /* عرض الشاشة كامل */
+    max-width: 100%;       /* إزالة أي حد أقصى */
+    margin: 0;             /* إزالة الهوامش الأفقية */
+    padding: 2rem;         /* مسافة داخلية */
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    color: #4a4a4a;
+    direction: rtl;
+    box-sizing: border-box;
+  }
+  
+  /* العناوين */
+  .title {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  
+  .subtitle {
+    text-align: center;
+    font-size: 1rem;
+    margin-bottom: 2rem;
+  }
+  
+  /* المحتوى: سطر واحد وعمودين */
+  .content {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* عمودين متساويين */
+    gap: 2rem;                      /* مسافة بين الأعمدة */
+    width: 100%;
+    box-sizing: border-box;
+  }
+  
+  /* الأعمدة */
+  .form,
+  .contactInfo {
+    width: 100%;        /* يأخذ كل مساحة العمود */
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+    box-sizing: border-box;
+  }
+  
+  /* محاذاة نص contactInfo لليمين */
+  .contactInfo {
+    text-align: right;
+  }
+  
+  /* Inputs و textarea */
+  .input,
+  .textarea {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: none;
+    width: 40rem;
+  }
+  
+  .input:focus,
+  .textarea:focus {
+    outline: none;
+    border-color: #3ba040;
+    box-shadow: 0 0 5px #3ba040aa;
+ 
+  }
+  
+  .textarea {
+    width: 40rem;
+  }
+  
+  /* زر الإرسال */
+  .button {
+    background-color: #3ba040;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0.75rem 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  .button:hover {
+    background-color: #2e8b33;
+  }
+  
+  /* معلومات الاتصال */
+  .contactTitle {
+    font-weight: 700;
+    margin-bottom: 1rem;
+    font-size: 1.25rem;
+  }
+  
+  .contactItem {
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .icon {
+    font-size: 1.2rem;
+  }
+  
+  /* أيقونات التواصل الاجتماعي */
+  .socialIcons {
+    margin-top: 1rem;
+    display: flex;
+    gap: 1rem;
+  }
+  
+  .socialLink {
+    font-size: 1.8rem;
+    text-decoration: none;
+    color: #4a4a4a;
+    transition: color 0.3s ease;
+  }
+  
+  .socialLink:hover {
+    color: #3ba040;
+  }
+  
+  /* تجاوب على الشاشات الصغيرة */
+  @media (max-width: 800px) {
+    .content {
+      grid-template-columns: 1fr; /* عمود واحد تحت بعض */
+    }
+  }
+
+.error {
+  color: #d32f2f;
+  font-size: 0.85rem;
+  margin-top: -0.5rem;
+  margin-bottom: 0.75rem;
+  text-align: right;
+}
+  

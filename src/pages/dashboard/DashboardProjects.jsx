@@ -1,0 +1,483 @@
+import React, { useEffect, useState, useMemo } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { getProjects, deleteProject } from '../../api/projects';
+import styles from '../../styles/DashboardProjects.module.css';
+
+export default function DashboardProjects() {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('highest');
+  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+
+  // إعادة تحميل المشاريع عند العودة من صفحة أخرى
+  useEffect(() => {
+    fetchProjects();
+  }, []);
+
+  // إعادة تحميل المشاريع عند تغيير الـ location (مثل العودة من صفحة النشر)
+  useEffect(() => {
+    if (location.state?.refresh) {
+      fetchProjects();
+      // إزالة flag الـ refresh
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location, navigate]);
+
+  // إغلاق القائمة المنسدلة عند النقر خارجها
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (selectedProject && !event.target.closest(`.${styles.menuDropdown}`)) {
+        setSelectedProject(null);
+      }
+    };
+
+    if (selectedProject) {
+      document.addEventListener('click', handleClickOutside);
+      return () => document.removeEventListener('click', handleClickOutside);
+    }
+  }, [selectedProject]);
+
+  const fetchProjects = async () => {
+    try {
+      setLoading(true);
+      const response = await getProjects();
+      
+      // معالجة البيانات من API - قد تكون في response.data.data أو response.data أو response
+      let projectsData = [];
+      
+      if (response) {
+        if (response.data) {
+          if (Array.isArray(response.data)) {
+            projectsData = response.data;
+          } else if (response.data.data && Array.isArray(response.data.data)) {
+            projectsData = response.data.data;
+          } else if (response.data.projects && Array.isArray(response.data.projects)) {
+            projectsData = response.data.projects;
+          }
+        } else if (Array.isArray(response)) {
+          projectsData = response;
+        }
+      }
+      
+      console.log('Fetched projects:', projectsData.length);
+      setProjects(projectsData);
+    } catch (error) {
+      console.error('Error fetching projects:', error);
+      
+      // عرض رسالة خطأ واضحة للمستخدم
+      if (error.message && error.message.includes('تسجيل الدخول')) {
+        console.warn('Authentication required. Projects will be empty.');
+        // لا نعرض alert لأن المستخدم قد لا يكون مسجل دخول بعد
+      } else if (error.message && error.message.includes('الخادم')) {
+        console.warn('Server error. Projects will be empty.');
+      }
+      
+      // إرجاع مصفوفة فارغة بدلاً من إيقاف التطبيق
+      setProjects([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // حساب الإحصائيات من البيانات الفعلية
+  const stats = useMemo(() => {
+    const total = projects.length;
+    
+    // فلترة حسب الحالة - دعم صيغ مختلفة
+    const active = projects.filter(p => {
+      const status = String(p.status || '').toLowerCase();
+      return status === 'active' || status === 'نشط' || status === 'published' || status === 'منشور';
+    }).length;
+    
+    const completed = projects.filter(p => {
+      const status = String(p.status || '').toLowerCase();
+      return status === 'completed' || status === 'مكتمل' || status === 'finished' || status === 'منتهي';
+    }).length;
+    
+    const stopped = projects.filter(p => {
+      const status = String(p.status || '').toLowerCase();
+      return status === 'stopped' || status === 'متوقف' || status === 'paused' || status === 'معلق';
+    }).length;
+    
+    return { total, active, completed, stopped };
+  }, [projects]);
+
+  // فلترة وترتيب المشاريع
+  const filteredAndSortedProjects = useMemo(() => {
+    let filtered = [...projects];
+
+    // البحث
+    if (searchTerm) {
+      filtered = filtered.filter(project =>
+        project.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        project.description?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    // فلترة حسب الحالة
+    if (statusFilter !== 'all') {
+      filtered = filtered.filter(project => {
+        const status = project.status?.toLowerCase();
+        return status === statusFilter || 
+               (statusFilter === 'active' && (status === 'نشط' || status === 'active')) ||
+               (statusFilter === 'pending' && (status === 'بالانتظار' || status === 'pending')) ||
+               (statusFilter === 'completed' && (status === 'مكتمل' || status === 'completed')) ||
+               (statusFilter === 'stopped' && (status === 'متوقف' || status === 'stopped'));
+      });
+    }
+
+    // الترتيب
+    filtered.sort((a, b) => {
+      switch (sortBy) {
+        case 'highest':
+          return (b.collected_amount || 0) - (a.collected_amount || 0);
+        case 'lowest':
+          return (a.collected_amount || 0) - (b.collected_amount || 0);
+        case 'newest':
+          return new Date(b.created_at || b.createdAt || 0) - new Date(a.created_at || a.createdAt || 0);
+        case 'oldest':
+          return new Date(a.created_at || a.createdAt || 0) - new Date(b.created_at || b.createdAt || 0);
+        default:
+          return 0;
+      }
+    });
+
+    return filtered;
+  }, [projects, searchTerm, statusFilter, sortBy]);
+
+  // حساب عدد الصفحات
+  const totalPages = Math.ceil(filteredAndSortedProjects.length / itemsPerPage);
+  const paginatedProjects = filteredAndSortedProjects.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  // تحديث عدد العناصر تلقائياً بناءً على عدد المشاريع
+  useEffect(() => {
+    if (filteredAndSortedProjects.length > 0 && itemsPerPage > filteredAndSortedProjects.length) {
+      setItemsPerPage(Math.min(50, Math.max(10, filteredAndSortedProjects.length)));
+    }
+  }, [filteredAndSortedProjects.length]);
+
+  // إعادة تعيين الصفحة عند تغيير الفلتر
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, statusFilter, sortBy]);
+
+  const handleDelete = async () => {
+    if (!selectedProject) return;
+    
+    try {
+      await deleteProject(selectedProject.id);
+      await fetchProjects(); // إعادة تحميل المشاريع
+      setShowDeleteModal(false);
+      setSelectedProject(null);
+    } catch (error) {
+      console.error('Error deleting project:', error);
+      alert('فشل في حذف المشروع');
+    }
+  };
+
+  const getStatusBadge = (status) => {
+    const statusMap = {
+      'completed': { label: 'مكتمل', class: styles.completed },
+      'مكتمل': { label: 'مكتمل', class: styles.completed },
+      'pending': { label: 'بالانتظار', class: styles.pending },
+      'بالانتظار': { label: 'بالانتظار', class: styles.pending },
+      'active': { label: 'نشط', class: styles.active },
+      'نشط': { label: 'نشط', class: styles.active },
+      'stopped': { label: 'متوقف', class: styles.stopped },
+      'متوقف': { label: 'متوقف', class: styles.stopped },
+    };
+    const statusLower = status?.toLowerCase();
+    return statusMap[status] || statusMap[statusLower] || { label: status || 'غير محدد', class: styles.pending };
+  };
+
+  const getProgress = (project) => {
+    const collected = project.collected_amount || project.collectedAmount || 0;
+    const target = project.target_amount || project.targetAmount || project.required_amount || 0;
+    if (target > 0) {
+      return Math.min(100, Math.round((collected / target) * 100));
+    }
+    return 0;
+  };
+
+  if (loading) {
+    return <div className={styles.loading}>جاري تحميل المشاريع...</div>;
+  }
+
+  return (
+    <div className={styles.projects}>
+      {/* Header Section */}
+      <div className={styles.pageHeader}>
+        <div className={styles.headerTitle}>
+          <div className={styles.titleWithIcon}>
+            <span className={styles.icon}>📧</span>
+            <h1 className={styles.mainTitle}>المشاريع</h1>
+          </div>
+          <p className={styles.breadcrumb}>لوحة تحكم &gt; المشاريع</p>
+        </div>
+      </div>
+
+      {/* Statistics Cards */}
+      <div className={styles.statsSection}>
+        <div className={styles.statsHeader}>
+          <span className={styles.statsLabel}>آخر 30 يوم</span>
+        </div>
+        <div className={styles.statsGrid}>
+          <div className={styles.statCard}>
+            <div className={styles.statValue}>{stats.total}</div>
+            <div className={styles.statLabel}>إجمالي المشاريع</div>
+          </div>
+          <div className={styles.statCard}>
+            <div className={styles.statValue}>{stats.active}</div>
+            <div className={styles.statLabel}>المشاريع النشطة</div>
+          </div>
+          <div className={styles.statCard}>
+            <div className={styles.statValue}>{stats.completed}</div>
+            <div className={styles.statLabel}>المشاريع المكتملة</div>
+          </div>
+          <div className={styles.statCard}>
+            <div className={styles.statValue}>{stats.stopped}</div>
+            <div className={styles.statLabel}>المشاريع المتوقفة</div>
+          </div>
+        </div>
+      </div>
+
+      {/* All Projects Section */}
+      <div className={styles.allProjectsSection}>
+        <div className={styles.sectionHeader}>
+          <h2 className={styles.sectionTitle}>جميع المشاريع</h2>
+        </div>
+
+        {/* Search and Filters */}
+        <div className={styles.filtersRow}>
+          <div className={styles.searchBox}>
+            <input
+              type="text"
+              placeholder="ابحث عن مشروع"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className={styles.searchInput}
+            />
+          </div>
+          <div className={styles.filtersGroup}>
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className={styles.filterSelect}
+            >
+              <option value="all">الحالة : الكل</option>
+              <option value="active">نشط</option>
+              <option value="pending">بالانتظار</option>
+              <option value="completed">مكتمل</option>
+              <option value="stopped">متوقف</option>
+            </select>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className={styles.filterSelect}
+            >
+              <option value="highest">ترتيب : الأعلى تحصيلاً</option>
+              <option value="lowest">الأقل تحصيلاً</option>
+              <option value="newest">الأحدث</option>
+              <option value="oldest">الأقدم</option>
+            </select>
+            <select
+              value={itemsPerPage}
+              onChange={(e) => {
+                setItemsPerPage(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+              className={styles.filterSelect}
+            >
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+              <option value={filteredAndSortedProjects.length}>
+                الكل ({filteredAndSortedProjects.length})
+              </option>
+            </select>
+          </div>
+        </div>
+
+        {/* Projects Table */}
+        <div className={styles.tableContainer}>
+          <table className={styles.projectsTable}>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>المشروع</th>
+                <th>الفئة</th>
+                <th>المبلغ المجمع</th>
+                <th>الحالة</th>
+                <th>التقدم</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {paginatedProjects.length > 0 ? (
+                paginatedProjects.map((project, index) => {
+                  const statusInfo = getStatusBadge(project.status);
+                  const progress = getProgress(project);
+                  const globalIndex = (currentPage - 1) * itemsPerPage + index + 1;
+                  return (
+                    <tr key={project.id}>
+                      <td>#{String(globalIndex).padStart(2, '0')}</td>
+                      <td className={styles.projectName}>{project.title || project.name || 'غير محدد'}</td>
+                      <td>{project.category || project.category_name || 'عام'}</td>
+                      <td className={styles.amount}>
+                        {(project.collected_amount || project.collectedAmount || 0)}$
+                      </td>
+                      <td>
+                        <span className={`${styles.statusBadge} ${statusInfo.class}`}>
+                          {statusInfo.label}
+                        </span>
+                      </td>
+                      <td>
+                        <div className={styles.progressContainer}>
+                          <div className={styles.progressBar}>
+                            <div 
+                              className={styles.progressFill}
+                              style={{ width: `${progress}%` }}
+                            ></div>
+                          </div>
+                          <span className={styles.progressText}>{progress}%</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className={styles.menuDropdown}>
+                          <button 
+                            className={styles.menuBtn}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedProject(selectedProject?.id === project.id ? null : project);
+                            }}
+                          >
+                            ⋯
+                          </button>
+                          {selectedProject?.id === project.id && (
+                            <div className={styles.dropdownMenu}>
+                              <button 
+                                className={styles.menuItem}
+                                onClick={() => {
+                                  setSelectedProject(null);
+                                  // TODO: عرض تفاصيل المشروع
+                                }}
+                              >
+                                عرض
+                              </button>
+                              <button 
+                                className={styles.menuItem}
+                                onClick={() => {
+                                  setSelectedProject(null);
+                                  // TODO: فتح نموذج التعديل
+                                }}
+                              >
+                                تعديل
+                              </button>
+                              <button 
+                                className={`${styles.menuItem} ${styles.deleteItem}`}
+                                onClick={() => {
+                                  setShowDeleteModal(true);
+                                }}
+                              >
+                                حذف
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan="7" className={styles.noData}>لا توجد مشاريع</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className={styles.pagination}>
+            <button 
+              className={styles.paginationBtn}
+              onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+              disabled={currentPage === 1}
+            >
+              التالي ←
+            </button>
+            <div className={styles.paginationNumbers}>
+              {Array.from({ length: totalPages }, (_, i) => i + 1)
+                .map(page => (
+                  <button
+                    key={page}
+                    className={`${styles.pageNumber} ${currentPage === page ? styles.active : ''}`}
+                    onClick={() => setCurrentPage(page)}
+                  >
+                    {page}
+                  </button>
+                ))}
+            </div>
+            <button 
+              className={styles.paginationBtn}
+              onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+              disabled={currentPage === totalPages}
+            >
+              ← السابق
+            </button>
+          </div>
+        )}
+
+        {/* New Project Button */}
+        <button 
+          className={styles.newProjectBtn}
+          onClick={() => navigate('/dashboard/projects/create')}
+        >
+          <span className={styles.plusIcon}>+</span>
+          مشروع جديد
+        </button>
+      </div>
+
+      {/* Delete Modal */}
+      {showDeleteModal && selectedProject && (
+        <div className={styles.modalOverlay} onClick={() => {
+          setShowDeleteModal(false);
+          setSelectedProject(null);
+        }}>
+          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+            <h3>تأكيد الحذف</h3>
+            <p>هل أنت متأكد من حذف المشروع "{selectedProject?.title || selectedProject?.name}"؟</p>
+            <div className={styles.modalActions}>
+              <button 
+                className={styles.cancelBtn}
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setSelectedProject(null);
+                }}
+              >
+                إلغاء
+              </button>
+              <button 
+                className={styles.confirmDeleteBtn}
+                onClick={handleDelete}
+              >
+                حذف
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

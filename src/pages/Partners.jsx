@@ -1,0 +1,86 @@
+import React, { useEffect, useState } from 'react';
+import styles from '../styles/Partners.module.css';
+import usersicon from '../imgs/users-icon.svg';
+
+export default function Partners() {
+  const [partners, setPartners] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('https://prog2025.goldyol.com/api/organizations', {
+      headers: { Accept: 'application/json' },
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        if (data && Array.isArray(data.data)) {
+          setPartners(
+            data.data.length
+              ? data.data
+              : [
+                  {
+                    id: 1,
+                    name: 'جمعية الأمل الخيرية',
+                    image: usersicon,
+                  },
+                  {
+                    id: 2,
+                    name: 'شركة الخير للتبرعات',
+                    image: usersicon,
+                  },
+                  {
+                    id: 3,
+                    name: 'جمعية بسمة الإنسانية',
+                    image: usersicon,
+                  },
+                  {
+                    id: 4,
+                    name: 'مؤسسة الوفاء',
+                    image: usersicon,
+                  },
+                ]
+          );
+        } else {
+          console.error('Unexpected data format:', data);
+          setPartners([]);
+        }
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error('Error fetching partners:', error);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) {
+    return <div className={styles.loading}>جاري تحميل الشركاء...</div>;
+  }
+
+  return (
+    <section className={styles.section}>
+      <div className={styles.header}>
+        <h2 className={styles.title}>شركاؤنا في الخير</h2>
+        <p className={styles.subtitle}>
+          نفتخر بدعم الجمعيات والشركات التي ساهمت بسخاء في تحقيق الأثر
+        </p>
+      </div>
+
+      <div className={styles.cards}>
+        {partners.map((partner) => (
+          <div key={partner.id} className={styles.card}>
+            <div className={styles.imageContainer}>
+              <img
+                src={partner.image || '/imgs/default.jpg'}
+                alt={partner.name}
+                className={styles.image}
+              />
+            </div>
+            <div className={styles.name}>{partner.name}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

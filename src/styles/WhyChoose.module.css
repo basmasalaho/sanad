@@ -1,0 +1,60 @@
+.section {
+    text-align: center;
+    padding: 3rem 2rem;
+    direction: rtl;
+    background-color: #fff;
+   
+  }
+  
+  .title {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 3rem;
+
+  }
+  
+  .cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4rem;
+  }
+  
+  .card {
+    width: 220px;
+    text-align: center;
+  }
+  
+  .iconContainer {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1rem auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent; /* 🔸 بدون لون خلفي */
+  }
+  
+  .icon {
+    width: 70px;
+    height: 70px;
+    object-fit: contain;
+    background: transparent; /* 🔸 ما في خلفية */
+    filter: none; /* 🔸 نلغي أي تأثيرات */
+  }
+  
+  
+  .cardTitle {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #222;
+    margin-bottom: 0.5rem;
+  }
+  
+  .text {
+    font-size: 0.95rem;
+    color: #666;
+    line-height: 1.6;
+  }
+  
