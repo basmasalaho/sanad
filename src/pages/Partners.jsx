@@ -6,9 +6,31 @@ import { API_BASE } from '../config/api';
 export default function Partners() {
   const [partners, setPartners] = useState([]);
   const [loading, setLoading] = useState(true);
+  const resolveOrgImage = (org) => {
+    const base = window.location.origin;
+    if (org?.image) {
+      const p = String(org.image);
+      if (p.startsWith('http')) return p;
+      return `${base}${p.startsWith('/') ? '' : '/'}${p}`;
+    }
+    const p2 = org?.logo_path || org?.image_path;
+    if (p2) {
+      const normalized = String(p2).startsWith('organizations') ? `/storage/${p2}` : p2;
+      return `${base}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
+    }
+    if (Array.isArray(org?.documents)) {
+      const imgDoc = org.documents.find(d => typeof d.path === 'string' && /\.(png|jpe?g|gif|webp)$/i.test(d.path));
+      if (imgDoc?.path) {
+        const p3 = imgDoc.path;
+        const normalized = String(p3).startsWith('organizations') ? `/storage/${p3}` : p3;
+        return `${base}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
+      }
+    }
+    return '';
+  };
 
   useEffect(() => {
-    fetch(`${API_BASE}/organizations`, {
+    fetch(`${API_BASE}/organizations?status=approved`, {
       headers: { Accept: 'application/json' },
       credentials: import.meta.env.DEV ? 'same-origin' : 'include',
     })
@@ -22,27 +44,27 @@ export default function Partners() {
             data.data.length
               ? data.data
               : [
-                  {
-                    id: 1,
-                    name: 'جمعية الأمل الخيرية',
-                    image: usersicon,
-                  },
-                  {
-                    id: 2,
-                    name: 'شركة الخير للتبرعات',
-                    image: usersicon,
-                  },
-                  {
-                    id: 3,
-                    name: 'جمعية بسمة الإنسانية',
-                    image: usersicon,
-                  },
-                  {
-                    id: 4,
-                    name: 'مؤسسة الوفاء',
-                    image: usersicon,
-                  },
-                ]
+                {
+                  id: 1,
+                  name: 'جمعية الأمل الخيرية',
+                  image: usersicon,
+                },
+                {
+                  id: 2,
+                  name: 'شركة الخير للتبرعات',
+                  image: usersicon,
+                },
+                {
+                  id: 3,
+                  name: 'جمعية بسمة الإنسانية',
+                  image: usersicon,
+                },
+                {
+                  id: 4,
+                  name: 'مؤسسة الوفاء',
+                  image: usersicon,
+                },
+              ]
           );
         } else {
           console.error('Unexpected data format:', data);
@@ -74,7 +96,7 @@ export default function Partners() {
           <div key={partner.id} className={styles.card}>
             <div className={styles.imageContainer}>
               <img
-                src={partner.image || '/imgs/default.jpg'}
+                src={resolveOrgImage(partner) || usersicon}
                 alt={partner.name}
                 className={styles.image}
               />

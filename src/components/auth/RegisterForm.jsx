@@ -39,7 +39,12 @@ export default function RegisterForm({ onNeedVerify, openLogin }) {
 
       await dispatch(registerUser(payload)).unwrap();
 
-      onNeedVerify?.(formData.email);
+      if (type === "company") {
+        alert("تم إنشاء حساب الشركة وهو الآن قيد مراجعة الإدارة");
+        openLogin("company");
+      } else {
+        onNeedVerify?.(formData.email);
+      }
     } catch (err) {
       alert(err || "فشل التسجيل");
     } finally {

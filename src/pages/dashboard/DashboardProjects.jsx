@@ -1,12 +1,14 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { getProjects, deleteProject } from '../../api/projects';
+import api from '../../api/axios';
 import styles from '../../styles/DashboardProjects.module.css';
 
 export default function DashboardProjects() {
   const navigate = useNavigate();
   const location = useLocation();
   const [projects, setProjects] = useState([]);
+  const [items, setItems] = useState([]); // unified rows: projects + approved cases
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -68,6 +70,50 @@ export default function DashboardProjects() {
       
       console.log('Fetched projects:', projectsData.length);
       setProjects(projectsData);
+
+      // Fetch approved cases and merge for the table
+      let casesData = [];
+      try {
+        const caseRes = await api.get('/cases?status=approved&per_page=50');
+        if (Array.isArray(caseRes.data?.data)) {
+          casesData = caseRes.data.data;
+        } else if (Array.isArray(caseRes.data)) {
+          casesData = caseRes.data;
+        }
+      } catch {
+        casesData = [];
+      }
+
+      const normalizedProjects = projectsData.map(p => ({
+        __type: 'project',
+        id: p.id,
+        title: p.title,
+        description: p.description,
+        image_path: p.image_path,
+        raised_amount: Number(p.raised_amount || 0),
+        collected_amount: Number(p.collected_amount || 0),
+        goal_amount: Number(p.goal_amount || 0),
+        status: p.status || 'pending',
+        manager_name: p.manager_name,
+        category: p.category || p.category_name,
+        created_at: p.created_at || p.createdAt,
+        raw: p,
+      }));
+      const normalizedCases = casesData.map(c => ({
+        __type: 'case',
+        id: c.id,
+        title: c.title,
+        description: c.description,
+        image_path: c.image_path,
+        collected_amount: Number(c.collected_amount || 0),
+        goal_amount: Number(c.goal_amount || 0),
+        status: c.status || 'approved',
+        manager_name: c.organization?.name,
+        category: c.category?.name,
+        created_at: c.created_at,
+        raw: c,
+      }));
+      setItems([...normalizedProjects, ...normalizedCases]);
     } catch (error) {
       console.error('Error fetching projects:', error);
       
@@ -111,23 +157,24 @@ export default function DashboardProjects() {
 
   // فلترة وترتيب المشاريع
   const filteredAndSortedProjects = useMemo(() => {
-    let filtered = [...projects];
+    let filtered = [...items];
 
     // البحث
     if (searchTerm) {
-      filtered = filtered.filter(project =>
-        project.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        project.description?.toLowerCase().includes(searchTerm.toLowerCase())
+      filtered = filtered.filter(row =>
+        row.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        row.description?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
     // فلترة حسب الحالة
     if (statusFilter !== 'all') {
-      filtered = filtered.filter(project => {
-        const status = project.status?.toLowerCase();
+      filtered = filtered.filter(row => {
+        const status = row.status?.toLowerCase();
         return status === statusFilter || 
                (statusFilter === 'active' && (status === 'نشط' || status === 'active')) ||
                (statusFilter === 'pending' && (status === 'بالانتظار' || status === 'pending')) ||
+               (statusFilter === 'approved' && (status === 'approved' || status === 'معتمدة')) ||
                (statusFilter === 'completed' && (status === 'مكتمل' || status === 'completed')) ||
                (statusFilter === 'stopped' && (status === 'متوقف' || status === 'stopped'));
       });
@@ -137,9 +184,9 @@ export default function DashboardProjects() {
     filtered.sort((a, b) => {
       switch (sortBy) {
         case 'highest':
-          return (b.collected_amount || 0) - (a.collected_amount || 0);
+          return (Number(b.raised_amount || b.collected_amount || 0)) - (Number(a.raised_amount || a.collected_amount || 0));
         case 'lowest':
-          return (a.collected_amount || 0) - (b.collected_amount || 0);
+          return (Number(a.raised_amount || a.collected_amount || 0)) - (Number(b.raised_amount || b.collected_amount || 0));
         case 'newest':
           return new Date(b.created_at || b.createdAt || 0) - new Date(a.created_at || a.createdAt || 0);
         case 'oldest':
@@ -150,7 +197,7 @@ export default function DashboardProjects() {
     });
 
     return filtered;
-  }, [projects, searchTerm, statusFilter, sortBy]);
+  }, [items, searchTerm, statusFilter, sortBy]);
 
   // حساب عدد الصفحات
   const totalPages = Math.ceil(filteredAndSortedProjects.length / itemsPerPage);
@@ -200,9 +247,9 @@ export default function DashboardProjects() {
     return statusMap[status] || statusMap[statusLower] || { label: status || 'غير محدد', class: styles.pending };
   };
 
-  const getProgress = (project) => {
-    const collected = Number(project.raised_amount || project.collected_amount || project.collectedAmount || 0);
-    const target = Number(project.goal_amount || project.target_amount || project.targetAmount || project.required_amount || 0);
+  const getProgress = (row) => {
+    const collected = Number(row.raised_amount || row.collected_amount || row.collectedAmount || 0);
+    const target = Number(row.goal_amount || row.target_amount || row.targetAmount || row.required_amount || 0);
     if (target > 0) {
       return Math.min(100, Math.round((collected / target) * 100));
     }
@@ -213,7 +260,7 @@ export default function DashboardProjects() {
     const path = p?.image_path || '';
     if (!path) return '';
     if (path.startsWith('http')) return path;
-    const normalized = path.startsWith('projects') ? `/storage/${path}` : path;
+    const normalized = path.startsWith('projects') || path.startsWith('cases_documents') ? `/storage/${path}` : path;
     const base = window.location.origin;
     return `${base}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
   };
@@ -324,7 +371,7 @@ export default function DashboardProjects() {
               <tr>
                 <th>#</th>
                 <th>صورة</th>
-                <th>المشروع</th>
+                <th>العنصر</th>
                 <th>مدير المشروع</th>
                 <th>الفئة</th>
                 <th>المبلغ المجمع</th>
@@ -335,29 +382,34 @@ export default function DashboardProjects() {
             </thead>
             <tbody>
               {paginatedProjects.length > 0 ? (
-                paginatedProjects.map((project, index) => {
-                  const statusInfo = getStatusBadge(project.status);
-                  const progress = getProgress(project);
+                paginatedProjects.map((row, index) => {
+                  const statusInfo = getStatusBadge(row.status);
+                  const progress = getProgress(row);
                   const globalIndex = (currentPage - 1) * itemsPerPage + index + 1;
                   return (
-                    <tr key={project.id}>
+                    <tr key={`${row.__type}-${row.id}`}>
                       <td>#{String(globalIndex).padStart(2, '0')}</td>
                       <td>
-                        {project.image_path ? (
+                        {row.image_path ? (
                           <img
-                            src={resolveImage(project)}
-                            alt={project.title || 'صورة المشروع'}
+                            src={resolveImage(row)}
+                            alt={row.title || 'صورة'}
                             style={{ width: 48, height: 32, objectFit: 'cover', borderRadius: 4, border: '1px solid #e5e7eb' }}
                           />
                         ) : (
                           <span style={{ color: '#9ca3af' }}>لا توجد</span>
                         )}
                       </td>
-                      <td className={styles.projectName}>{project.title || project.name || 'غير محدد'}</td>
-                      <td>{project.manager_name || 'غير محدد'}</td>
-                      <td>{project.category || project.category_name || 'عام'}</td>
+                      <td className={styles.projectName}>
+                        {row.title || row.name || 'غير محدد'}
+                        <span className={`${styles.typeChip} ${row.__type === 'case' ? styles.caseChip : styles.projectChip}`}>
+                          {row.__type === 'case' ? 'حالة' : 'مشروع'}
+                        </span>
+                      </td>
+                      <td>{row.manager_name || 'غير محدد'}</td>
+                      <td>{row.category || row.category_name || 'عام'}</td>
                       <td className={styles.amount}>
-                        {Number(project.raised_amount || project.collected_amount || project.collectedAmount || 0)}$
+                        {Number(row.raised_amount || row.collected_amount || row.collectedAmount || 0)}$
                       </td>
                       <td>
                         <span className={`${styles.statusBadge} ${statusInfo.class}`}>
@@ -381,44 +433,50 @@ export default function DashboardProjects() {
                             className={styles.menuBtn}
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSelectedProject(selectedProject?.id === project.id ? null : project);
+                              setSelectedProject(selectedProject?.id === row.id ? null : row);
                             }}
                           >
                             ⋯
                           </button>
-                          {selectedProject?.id === project.id && (
+                          {selectedProject?.id === row.id && (
                             <div className={styles.dropdownMenu}>
                               <button 
                                 className={styles.menuItem}
                                 onClick={() => {
-                                  navigate(`/dashboard/projects/${project.id}`, {
-                                    state: { project }
-                                  });
+                                  if (row.__type === 'project') {
+                                    navigate(`/dashboard/projects/${row.id}`, { state: { project: row.raw } });
+                                  } else {
+                                    alert('عرض تفاصيل الحالة سيتم إضافته لاحقاً');
+                                  }
                                   setSelectedProject(null);
                                 }}
                               >
                                 عرض
                               </button>
-                              <button 
-                                className={styles.menuItem}
-                                onClick={() => {
-                                  navigate('/dashboard/projects/create', {
-                                    state: { project, editMode: true }
-                                  });
-                                  setSelectedProject(null);
-                                }}
-                              >
-                                تعديل
-                              </button>
-                              <button 
-                                className={`${styles.menuItem} ${styles.deleteItem}`}
-                                onClick={() => {
-                                  setSelectedProject(project);
-                                  setShowDeleteModal(true);
-                                }}
-                              >
-                                حذف
-                              </button>
+                              {row.__type === 'project' && (
+                                <>
+                                  <button 
+                                    className={styles.menuItem}
+                                    onClick={() => {
+                                      navigate('/dashboard/projects/create', {
+                                        state: { project: row.raw, editMode: true }
+                                      });
+                                      setSelectedProject(null);
+                                    }}
+                                  >
+                                    تعديل
+                                  </button>
+                                  <button 
+                                    className={`${styles.menuItem} ${styles.deleteItem}`}
+                                    onClick={() => {
+                                      setSelectedProject(row.raw);
+                                      setShowDeleteModal(true);
+                                    }}
+                                  >
+                                    حذف
+                                  </button>
+                                </>
+                              )}
                             </div>
                           )}
                         </div>
@@ -428,7 +486,7 @@ export default function DashboardProjects() {
                 })
               ) : (
                 <tr>
-                  <td colSpan="7" className={styles.noData}>لا توجد مشاريع</td>
+                  <td colSpan="7" className={styles.noData}>لا توجد عناصر</td>
                 </tr>
               )}
             </tbody>

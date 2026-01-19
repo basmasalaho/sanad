@@ -1,11 +1,15 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { setUser } from './features/auth/authSlice';
+import api from './api/axios';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import AuthPage from './pages/AuthPage';
 import About from './pages/About';
 import Projects from './pages/Projects';
 import ProjectPublicDetails from './pages/ProjectPublicDetails';
+import CasePublicDetails from './pages/CasePublicDetails';
 import Contact from './pages/Contact';
 import DashboardLayout from './layout/DashboardLayout';
 import DashboardOverview from './pages/dashboard/DashboardOverview';
@@ -22,6 +26,38 @@ import ProjectDetails from './pages/dashboard/ProjectDetails';
 import Profile from './pages/Profile';
 
 export default function App() {
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
+  const [isChecking, setIsChecking] = useState(true);
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token && !user) {
+      // Try to restore session
+      api.get('/profile')
+        .then((res) => {
+          if (res.data && res.data.user) {
+            dispatch(setUser(res.data.user));
+          }
+        })
+        .catch((err) => {
+          console.error('Session restore failed:', err);
+          if (err.response && err.response.status === 401) {
+            localStorage.removeItem('token');
+          }
+        })
+        .finally(() => {
+          setIsChecking(false);
+        });
+    } else {
+      setIsChecking(false);
+    }
+  }, [dispatch, user]);
+
+  if (isChecking) {
+    return <div className="flex items-center justify-center h-screen">جارٍ التحقق من الجلسة...</div>;
+  }
+
   return (
    
       <Routes>
@@ -70,6 +106,7 @@ export default function App() {
             <ProjectDetails />
           </DashboardLayout>
         } />
+        <Route path="/cases/:id" element={<><Navbar /><CasePublicDetails /></>} />
         <Route path="/dashboard/users" element={
           <DashboardLayout>
             <DashboardUsers />

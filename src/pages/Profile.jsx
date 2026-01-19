@@ -4,6 +4,7 @@ import api from '../api/axios';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { logoutUser, setUser } from '../features/auth/authSlice';
+import QuickDonateModal from '../components/QuickDonateModal';
 
 function resolveUserPhoto(u) {
   const p = u?.photo_path || '';
@@ -42,11 +43,10 @@ export default function Profile() {
     email: '',
     phone: '',
     bio: '',
-    photo_url: '',
-    cover_image_url: '',
     photo: null,
     cover_image: null,
   });
+  const [quickDonateTarget, setQuickDonateTarget] = useState(null);
 
   useEffect(() => {
     if (!userState) {
@@ -74,13 +74,38 @@ export default function Profile() {
           const list = dRes.data?.data || dRes.data || [];
           const myPend = Array.isArray(myPendRes.data) ? myPendRes.data : [];
           const payments = payRes.data?.data || payRes.data || [];
-          const approvedPendings = myPend.filter(p => String(p.status || '').toLowerCase() === 'approved');
-          const mappedPendings = approvedPendings.map(p => ({
+          
+          // Show all pending donations (pending, approved, rejected)
+          // But avoid duplicates if approved ones are already in 'donations' table (list)
+          // Since we just added logic to save approved to donations table, we might have duplicates for new ones.
+          // For now, let's show all from pending list that are NOT in the main list, or just show them as "Request".
+          
+          // Strategy: Show 'pending' and 'rejected' from myPend. 
+          // 'approved' from myPend might be in 'list' now (for new ones) or not (for old ones).
+          // Safest: Show 'pending'/'rejected' from myPend. 'approved' ones rely on 'list'. 
+          // If 'approved' is missing from 'list' (old data), we can add it.
+          
+          const pendingAndRejected = myPend.filter(p => {
+             const s = String(p.status || '').toLowerCase();
+             return s === 'pending' || s === 'rejected';
+          });
+          
+          const oldApprovedPendings = myPend.filter(p => {
+             const s = String(p.status || '').toLowerCase();
+             // Only include if NOT in main list (simple check by amount/date/project? Hard to match perfectly)
+             // Let's assume for now we only care about showing Pending/Rejected here to fix the user issue.
+             // If we exclude Approved, the user won't see duplicates.
+             // But they might miss old approved ones. 
+             // Let's keep the old logic for approved, but ADD pending/rejected.
+             return s === 'approved';
+          });
+
+          const mappedPendings = [...pendingAndRejected, ...oldApprovedPendings].map(p => ({
             id: `P${p.id}`,
             amount: p.amount,
             method: 'shamcash',
             status: p.status,
-            project_name: p.project?.title,
+            project_name: p.project?.title || p.case?.title || 'طلب تبرع',
             created_at: p.updated_at || p.created_at,
           }));
           const mappedPayments = Array.isArray(payments) ? payments.map(p => ({
@@ -101,12 +126,17 @@ export default function Profile() {
         }
       } catch (e) {
         console.error('Failed to load profile', e);
+        if (e.response && e.response.status === 401) {
+          // Token expired or invalid, force logout locally first to update UI immediately
+          localStorage.removeItem('token');
+          dispatch(logoutUser()); 
+        }
       } finally {
         setLoading(false);
       }
     };
     load();
-  }, [userState, navigate]);
+  }, [userState, navigate, dispatch]);
 
   const handlePwChange = (e) => {
     const { name, value } = e.target;
@@ -226,31 +256,84 @@ export default function Profile() {
         {activeTab === 'summary' && (
           <section className={styles.summary}>
             <div className={styles.headerCard}>
-              {u.photo_path ? (
-                <img src={resolveUserPhoto(u)} alt="Avatar" className={styles.avatar} style={{ objectFit: 'cover' }} />
-              ) : (
-                <div className={styles.avatar}>👤</div>
-              )}
-              <div className={styles.headerInfo}>
-                <h2 className={styles.name}>{u.name || u.email}</h2>
-                <p className={styles.meta}>
-                  انضم: {u.created_at ? new Date(u.created_at).toLocaleDateString('ar-SA') : 'غير متاح'} • آخر دخول: {activity.last_login ? new Date(activity.last_login).toLocaleDateString('ar-SA') : 'غير متاح'}
-                </p>
+              {u.cover_image ? (
+                 <div className={styles.coverImage} style={{ backgroundImage: `url(${resolveSavedImage(u.cover_image)})` }}></div>
+              ) : null}
+              <div className={styles.headerContent}>
+                {u.photo_path ? (
+                  <img src={resolveUserPhoto(u)} alt="Avatar" className={styles.avatar} style={{ objectFit: 'cover' }} />
+                ) : (
+                  <div className={styles.avatar}>👤</div>
+                )}
+                <div className={styles.headerInfo}>
+                  <h2 className={styles.name}>{u.name || u.email} <span className={styles.roleBadge}>
+                    {u.user_type === 'admin' ? 'مدير' : 
+                     u.user_type === 'donor' ? 'متبرع' : 
+                     u.user_type === 'organization' ? 'منظمة' : 
+                     u.user_type === 'beneficiary' ? 'مستفيد' : 'مستخدم'}
+                  </span></h2>
+                  <p className={styles.meta}>
+                    انضم: {u.created_at ? new Date(u.created_at).toLocaleDateString('ar-SA') : 'غير متاح'} • آخر دخول: {activity.last_login ? new Date(activity.last_login).toLocaleDateString('ar-SA') : 'غير متاح'}
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className={styles.statsGrid}>
-              <div className={styles.statCard}>
-                <div className={styles.statLabel}>التبرعات</div>
-                <div className={styles.statValue}>{stats.donations}</div>
-              </div>
-              <div className={styles.statCard}>
-                <div className={styles.statLabel}>المشاريع</div>
-                <div className={styles.statValue}>{stats.projects}</div>
-              </div>
-              <div className={styles.statCard}>
-                <div className={styles.statLabel}>الحالات</div>
-                <div className={styles.statValue}>{stats.cases}</div>
+            <div className={styles.infoGrid}>
+               <div className={styles.infoCard}>
+                  <h3 className={styles.cardTitle}>المعلومات الشخصية</h3>
+                  <div className={styles.infoRow}>
+                    <span className={styles.infoLabel}>البريد الإلكتروني:</span>
+                    <span className={styles.infoValue}>{u.email}</span>
+                  </div>
+                  <div className={styles.infoRow}>
+                    <span className={styles.infoLabel}>رقم الهاتف:</span>
+                    <span className={styles.infoValue}>{u.phone || 'غير محدد'}</span>
+                  </div>
+                  <div className={styles.infoRow}>
+                     <span className={styles.infoLabel}>النبذة:</span>
+                     <span className={styles.infoValue}>{u.bio || 'لا توجد نبذة'}</span>
+                   </div>
+                </div>
+
+                {profile?.organization && (
+                  <div className={styles.infoCard}>
+                    <h3 className={styles.cardTitle}>بيانات المنظمة</h3>
+                    <div className={styles.infoRow}>
+                      <span className={styles.infoLabel}>الاسم:</span>
+                      <span className={styles.infoValue}>{profile.organization.name}</span>
+                    </div>
+                    <div className={styles.infoRow}>
+                      <span className={styles.infoLabel}>الحالة:</span>
+                      <span className={styles.infoValue}>
+                        {profile.organization.status === 'approved' ? 'معتمد' : 
+                         profile.organization.status === 'pending' ? 'قيد المراجعة' : 'مرفوض'}
+                      </span>
+                    </div>
+                    <div className={styles.infoRow}>
+                      <span className={styles.infoLabel}>الموقع:</span>
+                      <span className={styles.infoValue}>{profile.organization.website || '-'}</span>
+                    </div>
+                  </div>
+                )}
+                
+                <div className={styles.statsGrid}>
+                <div className={styles.statCard}>
+                  <div className={styles.statLabel}>نقاطي</div>
+                  <div className={styles.statValue}>{u.points_balance || 0}</div>
+                </div>
+                <div className={styles.statCard}>
+                  <div className={styles.statLabel}>التبرعات</div>
+                  <div className={styles.statValue}>{stats.donations}</div>
+                </div>
+                <div className={styles.statCard}>
+                  <div className={styles.statLabel}>المشاريع</div>
+                  <div className={styles.statValue}>{stats.projects}</div>
+                </div>
+                <div className={styles.statCard}>
+                  <div className={styles.statLabel}>الحالات</div>
+                  <div className={styles.statValue}>{stats.cases}</div>
+                </div>
               </div>
             </div>
 
@@ -275,13 +358,25 @@ export default function Profile() {
                 <div className={styles.activityCard}>
                   <h4 className={styles.activityTitle}>مشاريع حديثة</h4>
                   <ul className={styles.list}>
-                    {activity.projects?.length ? activity.projects.map((p) => (
-                      <li key={p.id} className={styles.listItem}>
-                        <span>{new Date(p.created_at).toLocaleDateString('ar-SA')}</span>
-                        <span>{p.title}</span>
-                        <span className={`${styles.badge} ${styles[p.status || 'pending']}`}>{p.status || 'pending'}</span>
-                      </li>
-                    )) : <li className={styles.empty}>لا توجد مشاريع حديثة</li>}
+                    {(() => {
+                      const pendings = Array.isArray(activity.pending_donations)
+                        ? activity.pending_donations.map(pd => ({
+                            id: `PD${pd.id}`,
+                            created_at: pd.created_at,
+                            title: `طلب تبرع`,
+                            status: pd.status || 'pending',
+                            __type: 'pending_donation'
+                          }))
+                        : [];
+                      const items = [...(activity.projects || []), ...pendings];
+                      return items.length ? items.map((p) => (
+                        <li key={p.id} className={styles.listItem}>
+                          <span>{new Date(p.created_at).toLocaleDateString('ar-SA')}</span>
+                          <span>{p.title}</span>
+                          <span className={`${styles.badge} ${styles[p.status || 'pending']}`}>{p.status || 'pending'}</span>
+                        </li>
+                      )) : <li className={styles.empty}>لا توجد مشاريع حديثة</li>;
+                    })()}
                   </ul>
                 </div>
               </div>
@@ -429,8 +524,7 @@ export default function Profile() {
                             </div>
                             <div className={styles.cardActions}>
                               <button className={styles.secondaryBtn}>عرض</button>
-                              <button className={styles.primaryBtn}>تبرع</button>
-                        </div>
+                            </div>
                       </div>
                     </div>
                   ))}
@@ -460,7 +554,7 @@ export default function Profile() {
                         setSaved(next);
                         localStorage.setItem('savedProjects', JSON.stringify(next));
                       }}>إلغاء</button>
-                      <button className={styles.primaryBtn} onClick={() => navigate(`/projects/${p.id}`)}>تبرع</button>
+                      <button className={styles.primaryBtn} onClick={() => setQuickDonateTarget(p)}>تبرع</button>
                     </div>
                   </div>
                 </div>
@@ -534,16 +628,6 @@ export default function Profile() {
                 <input className={styles.input} type="file" accept="image/*" onChange={handleCover} />
               </div>
             </div>
-            <div className={styles.formRow}>
-              <div className={styles.formGroup}>
-                <label className={styles.label}>رابط صورة الملف</label>
-                <input className={styles.input} type="url" name="photo_url" value={editForm.photo_url} onChange={handleEditChange} placeholder="http://example.com/avatar.jpg" />
-              </div>
-              <div className={styles.formGroup}>
-                <label className={styles.label}>رابط صورة الغلاف</label>
-                <input className={styles.input} type="url" name="cover_image_url" value={editForm.cover_image_url} onChange={handleEditChange} placeholder="http://example.com/cover.jpg" />
-              </div>
-            </div>
             <div className={styles.modalActions}>
               <button type="button" className={styles.cancelBtn} onClick={() => setShowEditModal(false)}>إلغاء</button>
               <button type="submit" className={styles.submitButton}>حفظ</button>
@@ -551,6 +635,13 @@ export default function Profile() {
           </form>
         </div>
       </div>
+    )}
+    {quickDonateTarget && (
+      <QuickDonateModal
+        onClose={() => setQuickDonateTarget(null)}
+        projectId={quickDonateTarget.__type === 'project' ? quickDonateTarget.id : undefined}
+        caseId={quickDonateTarget.__type === 'case' ? quickDonateTarget.id : undefined}
+      />
     )}
     </>
   );

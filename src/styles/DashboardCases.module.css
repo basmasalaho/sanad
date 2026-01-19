@@ -254,3 +254,77 @@
   cursor: pointer;
 }
 
+.rejectBtn {
+  padding: 0.75rem 1.25rem;
+  background: #fee2e2;
+  color: #7f1d1d;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.confirmBtn {
+  padding: 0.375rem 0.75rem;
+  background: #d1fae5;
+  color: #065f46;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.caseDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.detailRow {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.detailLabel {
+  min-width: 120px;
+  color: #374151;
+  font-weight: 600;
+}
+
+.detailValue {
+  color: #111827;
+}
+
+.subTitle {
+  margin-top: 1rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.pendingBox {
+  margin-top: 0.5rem;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.subTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.subTable th,
+.subTable td {
+  padding: 0.5rem;
+  text-align: right;
+  border-bottom: 1px solid #e5e7eb;
+  color: #374151;
+}
+
+.link {
+  color: #2563eb;
+  text-decoration: none;
+}
+

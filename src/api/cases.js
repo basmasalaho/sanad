@@ -24,3 +24,8 @@ export async function updateCaseStatus(id, status) {
   const response = await api.patch(`/cases/${id}/status`, { status });
   return response.data;
 }
+
+export async function getCaseById(id) {
+  const response = await api.get(`/cases/${id}`);
+  return response.data;
+}

@@ -6,9 +6,12 @@ export default function DashboardUsers() {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [orgs, setOrgs] = useState([]);
+  const [orgsLoading, setOrgsLoading] = useState(true);
 
   useEffect(() => {
     fetchUsers();
+    fetchPendingOrganizations();
   }, []);
 
   const fetchUsers = async () => {
@@ -54,6 +57,30 @@ export default function DashboardUsers() {
       setUsers([]);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchPendingOrganizations = async () => {
+    try {
+      setOrgsLoading(true);
+      const res = await api.get('/organizations?status=pending&per_page=100');
+      const data = res.data?.data || res.data || [];
+      setOrgs(Array.isArray(data) ? data : []);
+    } catch (e) {
+      console.error('Error fetching organizations:', e);
+      setOrgs([]);
+    } finally {
+      setOrgsLoading(false);
+    }
+  };
+
+  const approveOrganization = async (id) => {
+    try {
+      await api.post(`/organizations/${id}/approve`);
+      alert('تم قبول الجمعية وتم اعتماد حساب المنظمة');
+      setOrgs(prev => prev.filter(o => o.id !== id));
+    } catch (e) {
+      alert(e.response?.data?.message || 'فشل اعتماد الجمعية');
     }
   };
 
@@ -133,6 +160,51 @@ export default function DashboardUsers() {
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className={styles.header} style={{ marginTop: '2rem' }}>
+        <h2 className={styles.title}>طلبات اعتماد الجمعيات (قيد الانتظار)</h2>
+      </div>
+
+      <div className={styles.tableContainer}>
+        {orgsLoading ? (
+          <div className={styles.loading}>جاري تحميل الجمعيات...</div>
+        ) : (
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>الاسم</th>
+                <th>البريد</th>
+                <th>الهاتف</th>
+                <th>الموقع</th>
+                <th>الحالة</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody>
+              {orgs.length ? orgs.map((o) => (
+                <tr key={o.id}>
+                  <td>#{o.id}</td>
+                  <td>{o.name}</td>
+                  <td>{o.email || '—'}</td>
+                  <td>{o.phone || '—'}</td>
+                  <td>{o.website || '—'}</td>
+                  <td><span className={`${styles.role} ${styles['pending']}`}>قيد المراجعة</span></td>
+                  <td>
+                    <div className={styles.actions}>
+                      <button className={styles.editBtn} onClick={() => approveOrganization(o.id)}>قبول</button>
+                    </div>
+                  </td>
+                </tr>
+              )) : (
+                <tr>
+                  <td colSpan="7" className={styles.noData}>لا توجد طلبات حالياً</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );

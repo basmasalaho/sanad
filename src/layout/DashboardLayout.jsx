@@ -17,6 +17,11 @@ export default function DashboardLayout({ children }) {
     }
   }, [user, navigate]);
 
+  // Prevent rendering if not authorized
+  if (!user || user.user_type !== 'admin') {
+    return null;
+  }
+
   const menuItems = [
     { path: '/dashboard', label: 'لوحة التحكم', icon: '📊' },
     { path: '/dashboard/donations', label: 'التبرعات', icon: '💰' },

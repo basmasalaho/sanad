@@ -28,6 +28,11 @@ export default defineConfig(({ mode }) => {
               console.log('[proxyRes]', proxyRes.statusCode, req.url);
             });
           },
+        },
+        '/storage': {
+          target: proxyTarget,
+          changeOrigin: true,
+          secure: isHttps,
         }
       }
     }

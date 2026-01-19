@@ -61,14 +61,15 @@ const authSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // register
       .addCase(registerUser.pending, (s) => {
         s.isLoading = true;
         s.error = null;
       })
-      .addCase(registerUser.fulfilled, (s) => {
+      .addCase(registerUser.fulfilled, (s, a) => {
         s.isLoading = false;
-        // التسجيل قد لا يعيد مستخدم مسجل دخول مباشرة، بل يطلب OTP
+        if (a.payload && a.payload.user) {
+          s.user = a.payload.user;
+        }
       })
       .addCase(registerUser.rejected, (s, a) => {
         s.isLoading = false;

@@ -198,6 +198,23 @@
   color: #1f2937;
 }
 
+.typeChip {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.projectChip {
+  background: #e3f2fd;
+  color: #0d47a1;
+}
+.caseChip {
+  background: #ffebee;
+  color: #b71c1c;
+}
 .amount {
   font-weight: 600;
   color: var(--primary-green);
@@ -212,6 +229,10 @@
   font-weight: 500;
 }
 
+.statusBadge.approved {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
 .statusBadge.completed {
   background: #d1fae5;
   color: #065f46;

@@ -1,25 +1,42 @@
 import api from "../../api/axios";
 
 const register = async (data) => {
+  if (data.type === "company") {
+    const payload = {
+      name: data.name,
+      email: data.email,
+      password: data.password,
+      password_confirmation: data.password_confirmation,
+      organization_name: data.companyName,
+    };
+    const res = await api.post("/register/company", payload);
+    const token = res.data.access_token || res.data.token;
+    if (token) {
+      localStorage.setItem("token", token);
+      api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+    }
+    return res.data;
+  }
   const res = await api.post("/register", data);
   return res.data;
 };
 
 const login = async (data) => {
   const res = await api.post("/login", data);
-  // الباك يرجع access_token وليس token
-  if (res.data.access_token) {
-    localStorage.setItem("token", res.data.access_token);
-    // لا حاجة لضبط الهيدر يدوياً هنا لأن الـ interceptor سيقوم بذلك
+  const token = res.data.access_token || res.data.token;
+  if (token) {
+    localStorage.setItem("token", token);
+    api.defaults.headers.common["Authorization"] = `Bearer ${token}`;
   }
   return res.data;
 };
 
 const verifyOtp = async (payload) => {
   const res = await api.post("/verify-otp", payload);
-  // في حالة التحقق من OTP بعد التسجيل، قد يرجع توكن أيضاً
-  if (res.data.access_token) {
-    localStorage.setItem("token", res.data.access_token);
+  if (res.data.access_token || res.data.token) {
+    const t = res.data.access_token || res.data.token;
+    localStorage.setItem("token", t);
+    api.defaults.headers.common["Authorization"] = `Bearer ${t}`;
   }
   return res.data;
 };
@@ -27,21 +44,16 @@ const verifyOtp = async (payload) => {
 const logout = async () => {
   try {
     await api.post("/logout");
-  } catch (error) {
-    console.warn("Logout failed on server", error);
+  } catch (e) {
+    console.warn("Logout API failed", e);
   } finally {
     localStorage.removeItem("token");
+    delete api.defaults.headers.common["Authorization"];
   }
 };
 
-// هذا غير موجود في الباك الحالي كـ endpoint مستقل، 
-// سنفترض أنه طلب إعادة تعيين كلمة المرور أو إعادة إرسال، 
-// لكن لتجنب الأخطاء سنتركه كما هو أو نعدله لشيء موجود.
-// حالياً الباك لديه /password/request-reset
 const sendOtp = async (email) => {
-  // const res = await api.post("/send-otp", { email });
-  // سنستخدم طلب استعادة كلمة المرور كبديل لإرسال كود
-  const res = await api.post("/password/request-reset", { email });
+  const res = await api.post("/send-otp", { email });
   return res.data;
 };
 

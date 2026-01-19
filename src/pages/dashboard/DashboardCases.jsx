@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import styles from '../../styles/DashboardCases.module.css';
-import { getCases, createCase } from '../../api/cases';
+import { getCases, createCase, updateCaseStatus } from '../../api/cases';
 import { getAdminPendingDonations, approvePendingDonation, rejectPendingDonation } from '../../api/pendingDonations';
+import { API_BASE } from '../../config/api';
 
 export default function DashboardCases() {
   const [cases, setCases] = useState([]);
@@ -10,6 +11,8 @@ export default function DashboardCases() {
   const [showCreate, setShowCreate] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [_pendingList, setPendingList] = useState([]);
+  const [selectedCase, setSelectedCase] = useState(null);
+  const [showViewCase, setShowViewCase] = useState(false);
   const [form, setForm] = useState({
     organization_id: '',
     title: '',
@@ -68,6 +71,40 @@ export default function DashboardCases() {
       fetchPendings();
     } catch (e) {
       alert(e.response?.data?.message || 'فشل الرفض');
+    }
+  };
+
+  const openCaseView = (caseItem) => {
+    setSelectedCase(caseItem);
+    setShowViewCase(true);
+  };
+
+  const closeCaseView = () => {
+    setShowViewCase(false);
+    setSelectedCase(null);
+  };
+
+  const approveCase = async (caseItem) => {
+    if (!window.confirm('تأكيد اعتماد الحالة؟ ستظهر ضمن المشاريع المعتمدة.')) return;
+    try {
+      await updateCaseStatus(caseItem.id, 'approved');
+      alert('تم اعتماد الحالة');
+      closeCaseView();
+      fetchCases();
+    } catch (e) {
+      alert(e.response?.data?.message || 'فشل اعتماد الحالة');
+    }
+  };
+
+  const rejectCase = async (caseItem) => {
+    if (!window.confirm('تأكيد رفض الحالة؟')) return;
+    try {
+      await updateCaseStatus(caseItem.id, 'rejected');
+      alert('تم رفض الحالة');
+      closeCaseView();
+      fetchCases();
+    } catch (e) {
+      alert(e.response?.data?.message || 'فشل رفض الحالة');
     }
   };
 
@@ -179,8 +216,13 @@ export default function DashboardCases() {
                   </td>
                   <td>
                     <div className={styles.actions}>
-                      <button className={styles.viewBtn}>عرض</button>
-                      <button className={styles.editBtn}>تعديل</button>
+                      <button className={styles.viewBtn} onClick={() => openCaseView(caseItem)}>عرض</button>
+                      {caseItem.status === 'pending' && (
+                        <>
+                          <button className={styles.editBtn} onClick={() => approveCase(caseItem)}>اعتماد</button>
+                          <button className={styles.rejectBtn} onClick={() => rejectCase(caseItem)}>رفض</button>
+                        </>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -195,6 +237,106 @@ export default function DashboardCases() {
       </div>
 
       
+      {showViewCase && selectedCase && (
+        <div className={styles.modalOverlay} onClick={closeCaseView}>
+          <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+            <h3 className={styles.modalTitle}>تفاصيل الحالة</h3>
+            <div className={styles.caseDetails}>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>العنوان:</span>
+                <span className={styles.detailValue}>{selectedCase.title}</span>
+              </div>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>الوصف:</span>
+                <span className={styles.detailValue}>{selectedCase.description}</span>
+              </div>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>الفئة:</span>
+                <span className={styles.detailValue}>{selectedCase.category?.name || 'عام'}</span>
+              </div>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>المبلغ المطلوب:</span>
+                <span className={styles.detailValue}>{Number(selectedCase.goal_amount || 0)} دولار</span>
+              </div>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>المبلغ المجمع:</span>
+                <span className={styles.detailValue}>{Number(selectedCase.collected_amount || 0)} دولار</span>
+              </div>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>الموقع:</span>
+                <span className={styles.detailValue}>{selectedCase.location || '-'}</span>
+              </div>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>صاحب الطلب:</span>
+                <span className={styles.detailValue}>{selectedCase.user_name || '-'}</span>
+              </div>
+              <div className={styles.detailRow}>
+                <span className={styles.detailLabel}>رقم الهاتف:</span>
+                <span className={styles.detailValue}>{selectedCase.user_phone || '-'}</span>
+              </div>
+              {selectedCase.image_path && (
+                <div className={styles.detailRow}>
+                  <span className={styles.detailLabel}>المستند:</span>
+                  <a
+                    className={styles.link}
+                    href={`${API_BASE.replace(/\/api$/, '')}/storage/${selectedCase.image_path}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    فتح الملف
+                  </a>
+                </div>
+              )}
+
+              <div className={styles.subTitle}>طلبات تبرع مرتبطة</div>
+              <div className={styles.pendingBox}>
+                {(_pendingList.filter(p => (p.case_id || p.case?.id) === selectedCase.id).length > 0) ? (
+                  <table className={styles.subTable}>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>المرسل</th>
+                        <th>المبلغ</th>
+                        <th>الهاتف</th>
+                        <th>ملاحظات</th>
+                        <th>إجراءات</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {_pendingList
+                        .filter(p => (p.case_id || p.case?.id) === selectedCase.id)
+                        .map((p) => (
+                          <tr key={p.id}>
+                            <td>#{p.id}</td>
+                            <td>{p.user?.name || p.payer_name || 'مجهول'}</td>
+                            <td>{Number(p.amount || 0)} دولار</td>
+                            <td>{p.phone || '-'}</td>
+                            <td>{p.note || '-'}</td>
+                            <td>
+                              <button className={styles.confirmBtn} onClick={() => _handleApprove(p)}>تأكيد</button>
+                              <button className={styles.rejectBtn} onClick={() => _handleReject(p)}>رفض</button>
+                            </td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                ) : (
+                  <div className={styles.noData}>لا توجد طلبات تبرع معلّقة لهذه الحالة</div>
+                )}
+              </div>
+            </div>
+            <div className={styles.modalActions}>
+              {selectedCase.status === 'pending' && (
+                <>
+                  <button className={styles.saveBtn} onClick={() => approveCase(selectedCase)}>اعتماد الحالة</button>
+                  <button className={styles.rejectBtn} onClick={() => rejectCase(selectedCase)}>رفض الحالة</button>
+                </>
+              )}
+              <button className={styles.cancelBtn} onClick={closeCaseView}>إغلاق</button>
+            </div>
+          </div>
+        </div>
+      )}
       {showCreate && (
         <div className={styles.modalOverlay} onClick={() => setShowCreate(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { getProjectById } from '../api/projects';
 import Navbar from '../components/Navbar';
 import { createPendingDonation } from '../api/pendingDonations';
@@ -8,6 +8,7 @@ import styles from '../styles/ProjectDetails.module.css';
 export default function ProjectPublicDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [project, setProject] = useState(null);
   const [loading, setLoading] = useState(true);
   const [showDonate, setShowDonate] = useState(false);
@@ -36,13 +37,19 @@ export default function ProjectPublicDetails() {
     load();
   }, [id]);
 
+  useEffect(() => {
+    if (location.state && location.state.donate) {
+      setShowDonate(true);
+    }
+  }, [location.state]);
+
   const resolveImage = (p) => {
-    if (!p) return '';
+    if (!p) return null;
     if (p.image_path) {
       const path = p.image_path.startsWith('projects') ? `/storage/${p.image_path}` : p.image_path;
       return `${window.location.origin}${path.startsWith('/') ? '' : '/'}${path}`;
     }
-    return p.image || '';
+    return p.image || null;
   };
 
   if (loading) {
@@ -145,7 +152,11 @@ export default function ProjectPublicDetails() {
           </div>
 
           <div className={styles.rightPanel}>
-            <img src={resolveImage(project)} alt={project.title} style={{ width: '100%', borderRadius: 12, marginBottom: '1rem' }} />
+            {resolveImage(project) ? (
+              <img src={resolveImage(project)} alt={project.title} style={{ width: '100%', borderRadius: 12, marginBottom: '1rem' }} />
+            ) : (
+              <div className={styles["placeholder-image"]}>لا توجد صورة</div>
+            )}
             <div style={{ marginBottom: '1rem', color: '#6b7280' }}>{project.description}</div>
 
             <div className={styles.progressSection}>

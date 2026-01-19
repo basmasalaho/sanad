@@ -1,21 +1,41 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styles from '../styles/DonationRequestModal.module.css';
 import loadingGif from '../imgs/loading.gif';
+import api from '../api/axios';
 
 export default function DonationRequestModal({ onClose }) {
   const [isLoading, setIsLoading] = useState(false);
+  const [categories, setCategories] = useState([]);
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
     phone: '',
     location: '',
-    supportType: 'orphan-sponsorship',
+    supportType: '',
     requiredAmount: '',
     caseTitle: '',
     supportingDocuments: null,
     shortDescription: ''
   });
-
+  
+  useEffect(() => {
+    let mounted = true;
+    api.get('/categories')
+      .then((res) => {
+        const list = Array.isArray(res.data) ? res.data : [];
+        if (!mounted) return;
+        setCategories(list);
+        if (list.length > 0) {
+          setFormData((prev) => ({ ...prev, supportType: list[0].id }));
+        }
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setCategories([]);
+      });
+    return () => { mounted = false; };
+  }, []);
+    
   const handleFileChange = (e) => {
     setFormData(prev => ({
       ...prev,
@@ -36,23 +56,22 @@ export default function DonationRequestModal({ onClose }) {
     setIsLoading(true);
     
     try {
-      // TODO: إرسال البيانات للـ API
-      // مثال:
-      // const formDataToSend = new FormData();
-      // Object.keys(formData).forEach(key => {
-      //   if (key === 'supportingDocuments' && formData[key]) {
-      //     formDataToSend.append(key, formData[key]);
-      //   } else {
-      //     formDataToSend.append(key, formData[key]);
-      //   }
-      // });
-      // await fetch('/api/donations/request', { method: 'POST', body: formDataToSend });
-      
-      // محاكاة طلب API
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      console.log('Form Data:', formData);
-      alert('تم إرسال طلب التبرع بنجاح!');
+      const data = new FormData();
+      data.append('title', formData.caseTitle);
+      data.append('description', formData.shortDescription);
+      data.append('goal_amount', formData.requiredAmount);
+      if (formData.supportType) {
+        data.append('category_id', formData.supportType);
+      }
+      data.append('user_name', formData.fullName);
+      data.append('user_phone', formData.phone);
+      data.append('location', formData.location);
+      if (formData.supportingDocuments) {
+        data.append('file', formData.supportingDocuments);
+      }
+
+      await api.post('/cases', data);
+      alert('تم إرسال طلب التبرع بنجاح! سنقوم بمراجعة طلبك قريباً.');
       onClose();
     } catch (error) {
       console.error('Error submitting form:', error);
@@ -151,21 +170,20 @@ export default function DonationRequestModal({ onClose }) {
 
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
-              <label className={styles.label}>نوع الدعم</label>
+              <label className={styles.label}>نوع الدعم المطلوب</label>
               <select
                 name="supportType"
                 value={formData.supportType}
                 onChange={handleChange}
                 className={styles.select}
-                required
               >
-                <option value="orphan-sponsorship">كفالة أيتام</option>
-                <option value="medical">طبي</option>
-                <option value="educational">تعليمي</option>
-                <option value="financial">مالي</option>
-                <option value="equipment">معدات</option>
-                <option value="housing">سكن</option>
-                <option value="other">أخرى</option>
+                {categories.length > 0 ? (
+                  categories.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
+                  ))
+                ) : (
+                  <option value="">جاري تحميل التصنيفات...</option>
+                )}
               </select>
             </div>
 

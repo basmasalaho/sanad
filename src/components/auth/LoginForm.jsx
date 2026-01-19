@@ -19,7 +19,12 @@ export default function LoginForm({ openRegister, onSuccess, defaultType = "indi
       const result = await dispatch(loginUser({ email, password })).unwrap();
       const loggedInUser = result.user || result;
 
-      if (loggedInUser.user_type === "admin") {
+      if (loggedInUser.user_type === "organization") {
+        if (loggedInUser.organization && loggedInUser.organization.status !== "approved") {
+          alert("حساب الشركة قيد موافقة الإدارة. يرجى الانتظار لحين اعتماد الأدمن.");
+        }
+        navigate("/");
+      } else if (loggedInUser.user_type === "admin") {
         navigate("/dashboard");
       } else {
         navigate("/");
@@ -73,19 +78,25 @@ export default function LoginForm({ openRegister, onSuccess, defaultType = "indi
   {/* حقول الشركة */}
   {type === "company" && (
     <>
-      <label className={styles.label}>البريد الإلكتروني</label>
-      <input className={styles.input} type="email" placeholder="البريد الإلكتروني" required />
+      <label className={styles.label}>البريد الإلكتروني للشركة</label>
+      <input
+        className={styles.input}
+        type="email"
+        placeholder="أدخل بريد الشركة"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+      />
 
-      
       <label className={styles.label}>كلمة السر</label>
-      <input className={styles.input} type="password" placeholder="كلمة السر" required />
-
-     
-      <label className={styles.label}>اسم الشركة</label>
-      <input className={styles.input} type="text" placeholder="اسم الشركة" required />
-
-      <label className={styles.label}>شعار الشركة</label>
-      <input className={styles.input} type="text" required />
+      <input
+        className={styles.input}
+        type="password"
+        placeholder="أدخل كلمة السر"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        required
+      />
     </>
   )}
 

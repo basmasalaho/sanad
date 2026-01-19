@@ -25,18 +25,47 @@
   flex-direction: column;
   transition: 0.25s;
   box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  position: relative;
 }
 
 .card:hover {
   box-shadow: 0 6px 18px rgba(0,0,0,0.15);
 }
 
+/* ===== Type Badge ===== */
+.typeBadge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  z-index: 2;
+}
+.projectBadge {
+  background: #0288D1;
+}
+.caseBadge {
+  background: #D10202;
+}
+
 /* ===== Image ===== */
-.card img {
+.card img, .placeholder-image {
   width: 100%;
   height: 240px;
   object-fit: cover;
   border-radius: 12px;
+}
+
+.placeholder-image {
+  background-color: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  font-size: 0.9rem;
 }
 
 /* ===== Text ===== */
@@ -118,6 +147,14 @@
 
 .button-view:hover {
   background: #006fae;
+}
+
+.button-save {
+  background: #9ca3af;
+}
+
+.button-save:hover {
+  background: #7b8794;
 }
 
 .projects-title {

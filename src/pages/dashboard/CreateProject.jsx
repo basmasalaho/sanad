@@ -145,6 +145,20 @@ export default function CreateProject() {
       formDataToSend.append('goal_amount', parseFloat(formData.target_amount || 0));
       if (formData.end_date) formDataToSend.append('deadline', formData.end_date);
       if (formData.cover_image) formDataToSend.append('image', formData.cover_image);
+      
+      // إرسال الحقول الإضافية التي تمت إضافتها
+      if (formData.category) formDataToSend.append('category', formData.category);
+      if (formData.location) formDataToSend.append('location', formData.location);
+      if (formData.thank_you_message) formDataToSend.append('thank_you_message', formData.thank_you_message);
+      
+      // إرسال المصفوفات كـ JSON
+      formDataToSend.append('suggested_amounts', JSON.stringify(formData.suggested_amounts));
+      formDataToSend.append('payment_channels', JSON.stringify(formData.payment_channels));
+      
+      // إرسال القيم المنطقية
+      formDataToSend.append('allow_custom_amount', formData.allow_custom_amount);
+      formDataToSend.append('enable_repetition', formData.enable_repetition);
+      if (formData.repetition_type) formDataToSend.append('repetition_type', formData.repetition_type);
 
       if (editMode && editingProject?.id) {
         if (publish) {

@@ -2,67 +2,107 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getProjects } from "../api/projects";
+import api from "../api/axios";
 import styles from "../styles/Projects.module.css";
 import Footer from "../components/Footer";
-import QuickDonateModal from "../components/QuickDonateModal";
 
-function resolveImage(project) {
-  if (project.image_path) {
-    const path = project.image_path.startsWith('projects') ? `/storage/${project.image_path}` : project.image_path;
-    return `${window.location.origin}${path.startsWith('/') ? '' : '/'}${path}`;
+function resolveImage(item) {
+  if (item.image_path) {
+    const path = item.image_path.startsWith('projects')
+      ? `/storage/${item.image_path}`
+      : item.image_path.startsWith('cases_documents')
+      ? `/storage/${item.image_path}`
+      : item.image_path;
+    return `${window.location.origin}${path?.startsWith('/') ? '' : '/'}${path}`;
   }
-  return project.image || '';
+  return item.image || null;
 }
 
 export default function Projects() {
-  const [projects, setProjects] = useState([]);
+  const [items, setItems] = useState([]); // unified list: projects + cases
   const [loading, setLoading] = useState(true);
-  const [donateForProject, setDonateForProject] = useState(null);
   const navigate = useNavigate();
   const user = useSelector((state) => state.auth.user);
 
   useEffect(() => {
-    getProjects()
-      .then((data) => {
-        const list = Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : [];
-        setProjects(list);
-      })
-      .catch(() => setProjects([]))
-      .finally(() => setLoading(false));
+    const load = async () => {
+      try {
+        const [projRes, caseRes] = await Promise.all([
+          getProjects().catch(() => ({ data: [] })),
+          api.get('/cases?status=approved&per_page=20').catch(() => ({ data: { data: [] } })),
+        ]);
+        const projects = Array.isArray(projRes?.data) ? projRes.data : Array.isArray(projRes) ? projRes : (projRes?.data?.data || []);
+        const cases = Array.isArray(caseRes?.data?.data) ? caseRes.data.data : (Array.isArray(caseRes?.data) ? caseRes.data : []);
+        const normalizedProjects = (projects || []).map(p => ({
+          __type: 'project',
+          id: p.id,
+          title: p.title,
+          description: p.description,
+          image_path: p.image_path,
+          goal_amount: Number(p.goal_amount || 0),
+          current_amount: Number(p.raised_amount || 0),
+          raw: p,
+        }));
+        const normalizedCases = (cases || []).map(c => ({
+          __type: 'case',
+          id: c.id,
+          title: c.title,
+          description: c.description,
+          image_path: c.image_path,
+          goal_amount: Number(c.goal_amount || 0),
+          current_amount: Number(c.collected_amount || 0),
+          raw: c,
+        }));
+        setItems([...normalizedProjects, ...normalizedCases]);
+      } catch {
+        setItems([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
   }, []);
 
   if (loading)
     return (
       <div className="py-20 text-center text-xl font-bold">
-        جارٍ تحميل المشاريع...
+        جارٍ تحميل الحملات...
       </div>
     );
 
   return (
     <div className={styles["projects-container"]}>
-      <h2 className={styles["projects-title"]}>مشاريعنا الخيرية</h2>
+      <h2 className={styles["projects-title"]}>الحملات الخيرية</h2>
       <p className={styles["projects-subtitle"]}>
-        ساهم في دعم المشاريع التي تحدث فرقًا حقيقيًا في حياة المحتاجين. اختر المشروع الذي يلامس قلبك وابدأ بالعطاء.
+        ساهم في دعم المشاريع والحالات التي تحدث فرقًا حقيقيًا في حياة المحتاجين. اختر ما يلامس قلبك وابدأ بالعطاء.
       </p>
 
       <div className={styles["projects-grid"]}>
-        {(projects || []).slice(0, 5).map((project) => (
+        {(items || []).slice(0, 8).map((item) => (
           <Card
-            key={project.id}
-            project={project}
+            key={`${item.__type}-${item.id}`}
+            item={item}
             disabled={!user}
-            onDonate={(p) => {
+            onDonate={(it) => {
               if (!user) {
                 navigate('/auth');
               } else {
-                setDonateForProject(p);
+                if (it.__type === 'project') {
+                  navigate(`/projects/${it.id}`, { state: { donate: true } });
+                } else {
+                  navigate(`/cases/${it.id}`, { state: { donate: true } });
+                }
               }
             }}
-            onView={(p) => {
+            onView={(it) => {
               if (!user) {
                 navigate('/auth');
               } else {
-                navigate(`/projects/${p.id}`);
+                if (it.__type === 'project') {
+                  navigate(`/projects/${it.id}`);
+                } else {
+                  navigate(`/cases/${it.id}`);
+                }
               }
             }}
           />
@@ -70,23 +110,31 @@ export default function Projects() {
       </div>
 
       <div className={styles["projects-grid"]}>
-        {(projects || []).slice(5, 10).map((project) => (
+        {(items || []).slice(8, 16).map((item) => (
           <Card
-            key={project.id}
-            project={project}
+            key={`${item.__type}-${item.id}`}
+            item={item}
             disabled={!user}
-            onDonate={(p) => {
+            onDonate={(it) => {
               if (!user) {
                 navigate('/auth');
               } else {
-                setDonateForProject(p);
+                if (it.__type === 'project') {
+                  navigate(`/projects/${it.id}`, { state: { donate: true } });
+                } else {
+                  navigate(`/cases/${it.id}`, { state: { donate: true } });
+                }
               }
             }}
-            onView={(p) => {
+            onView={(it) => {
               if (!user) {
                 navigate('/auth');
               } else {
-                navigate(`/projects/${p.id}`);
+                if (it.__type === 'project') {
+                  navigate(`/projects/${it.id}`);
+                } else {
+                  navigate(`/cases/${it.id}`);
+                }
               }
             }}
           />
@@ -94,44 +142,48 @@ export default function Projects() {
       </div>
 
       <Footer />
-      {donateForProject && (
-        <QuickDonateModal
-          onClose={() => setDonateForProject(null)}
-          projectId={donateForProject.id}
-        />
-      )}
     </div>
   );
   
 }
 
-function Card({ project, onDonate, onView, disabled }) {
-  const descriptionLines = String(project.description || '').split("،").map(line => line.trim()).filter(Boolean);
-  const targetAmount = Number(project.goal_amount || 0);
-  const currentAmount = Number(project.raised_amount || project.collected_amount || 0);
+function Card({ item, onDonate, onView, disabled }) {
+  const descriptionLines = String(item.description || '').split("،").map(line => line.trim()).filter(Boolean);
+  const targetAmount = Number(item.goal_amount || 0);
+  const currentAmount = Number(item.current_amount || 0);
   const progressPercent = targetAmount > 0 ? Math.min((currentAmount / targetAmount) * 100, 100) : 0;
   const saveProject = () => {
     try {
       const key = 'savedProjects';
       const saved = JSON.parse(localStorage.getItem(key) || '[]');
-      const exists = saved.some(p => p.id === project.id);
+      const exists = saved.some(p => p.id === item.id && p.__type === item.__type);
       const payload = {
-        id: project.id,
-        title: project.title,
-        image_path: project.image_path,
-        description: project.description,
+        id: item.id,
+        title: item.title,
+        image_path: item.image_path,
+        description: item.description,
+        __type: item.__type,
       };
-      const next = exists ? saved.filter(p => p.id !== project.id) : [payload, ...saved];
+      const next = exists ? saved.filter(p => !(p.id === item.id && p.__type === item.__type)) : [payload, ...saved];
       localStorage.setItem(key, JSON.stringify(next));
       alert(exists ? 'تمت الإزالة من المحفوظات' : 'تمت الإضافة إلى المحفوظات');
     } catch { void 0; }
   };
 
+  const imgSrc = resolveImage(item);
+
   return (
     <div className={styles.card}>
-      <img src={resolveImage(project)} alt={project.title} />
+      <div className={`${styles.typeBadge} ${item.__type === 'case' ? styles.caseBadge : styles.projectBadge}`}>
+        {item.__type === 'case' ? 'حالة' : 'مشروع'}
+      </div>
+      {imgSrc ? (
+        <img src={imgSrc} alt={item.title} />
+      ) : (
+        <div className={styles["placeholder-image"]}>لا توجد صورة</div>
+      )}
 
-      <h3 className={styles["card-title"]}>{project.title}</h3>
+      <h3 className={styles["card-title"]}>{item.title}</h3>
 
       <div className={styles["card-description"]}>
         {descriptionLines.map((line, idx) => (
@@ -151,9 +203,9 @@ function Card({ project, onDonate, onView, disabled }) {
       </div>
 
       <div className={styles["buttons"]}>
-        <button className={`${styles["btn"]} ${styles["button-donate"]}`} onClick={() => onDonate?.(project)} disabled={disabled}>تبرع</button>
-        <button className={`${styles["btn"]} ${styles["button-view"]}`} onClick={() => onView?.(project)} disabled={disabled}>عرض</button>
-        <button className={`${styles["btn"]}`} onClick={saveProject} disabled={false}>حفظ</button>
+        <button className={`${styles["btn"]} ${styles["button-donate"]}`} onClick={() => onDonate?.(item)} disabled={disabled}>تبرع</button>
+        <button className={`${styles["btn"]} ${styles["button-view"]}`} onClick={() => onView?.(item)} disabled={disabled}>عرض</button>
+        <button className={`${styles["btn"]} ${styles["button-save"]}`} onClick={saveProject} disabled={false}>حفظ</button>
       </div>
       
     </div>
