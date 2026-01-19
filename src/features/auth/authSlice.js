@@ -40,7 +40,9 @@ export const verifyOtp = createAsyncThunk(
     try {
       return await authService.verifyOtp(payload);
     } catch (error) {
-      return thunkAPI.rejectWithValue("فشل التحقق من OTP");
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.message || "فشل التحقق من OTP"
+      );
     }
   }
 );
@@ -52,7 +54,11 @@ export const logoutUser = createAsyncThunk("auth/logout", async () => {
 const authSlice = createSlice({
   name: "auth",
   initialState: { user: null, isLoading: false, error: null },
-  reducers: {},
+  reducers: {
+    setUser(state, action) {
+      state.user = action.payload;
+    }
+  },
   extraReducers: (builder) => {
     builder
       // register
@@ -62,6 +68,7 @@ const authSlice = createSlice({
       })
       .addCase(registerUser.fulfilled, (s) => {
         s.isLoading = false;
+        // التسجيل قد لا يعيد مستخدم مسجل دخول مباشرة، بل يطلب OTP
       })
       .addCase(registerUser.rejected, (s, a) => {
         s.isLoading = false;
@@ -75,7 +82,8 @@ const authSlice = createSlice({
       })
       .addCase(loginUser.fulfilled, (s, a) => {
         s.isLoading = false;
-        s.user = a.payload.user;
+        // المستخدم قد يكون داخل a.payload.user أو a.payload مباشرة حسب الباك
+        s.user = a.payload.user || a.payload; 
       })
       .addCase(loginUser.rejected, (s, a) => {
         s.isLoading = false;
@@ -107,4 +115,5 @@ const authSlice = createSlice({
   },
 });
 
+export const { setUser } = authSlice.actions;
 export default authSlice.reducer;

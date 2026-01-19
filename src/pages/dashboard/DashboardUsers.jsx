@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import styles from '../../styles/DashboardUsers.module.css';
-import { API_BASE } from '../../config/api';
+import api from '../../api/axios';
 
 export default function DashboardUsers() {
   const [users, setUsers] = useState([]);
@@ -14,27 +14,43 @@ export default function DashboardUsers() {
   const fetchUsers = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${API_BASE}/users`, {
-        credentials: import.meta.env.DEV ? 'same-origin' : 'include',
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        setUsers(data.data || data || []);
-      } else if (response.status === 404) {
-        // إذا كان الـ endpoint غير موجود، نعيد مصفوفة فارغة
-        console.warn('Users endpoint not found (404). Returning empty array.');
-        setUsers([]);
-      } else if (response.status === 401) {
-        console.warn('Authentication required. Users will be empty.');
-        setUsers([]);
-      } else {
-        console.warn(`Error fetching users: ${response.status}`);
-        setUsers([]);
-      }
+      const response = await api.get('/admin/statistics');
+      const data = response.data;
+      const userStats = data.users || {};
+
+      const aggregatedUsers = [
+        {
+          id: 1,
+          name: 'مدراء النظام',
+          email: '-',
+          role: 'admin',
+          created_at: null,
+          status: 'active',
+          count: userStats.admins || 0,
+        },
+        {
+          id: 2,
+          name: 'الجمعيات',
+          email: '-',
+          role: 'organization',
+          created_at: null,
+          status: 'active',
+          count: userStats.organizations || 0,
+        },
+        {
+          id: 3,
+          name: 'المتبرعون',
+          email: '-',
+          role: 'user',
+          created_at: null,
+          status: 'active',
+          count: userStats.donors || 0,
+        },
+      ];
+
+      setUsers(aggregatedUsers);
     } catch (error) {
-      console.error('Error fetching users:', error);
-      // إرجاع مصفوفة فارغة بدلاً من إيقاف التطبيق
+      console.error('Error fetching users statistics:', error);
       setUsers([]);
     } finally {
       setLoading(false);
@@ -75,7 +91,7 @@ export default function DashboardUsers() {
               <th>البريد الإلكتروني</th>
               <th>الدور</th>
               <th>تاريخ التسجيل</th>
-              <th>الحالة</th>
+              <th>العدد</th>
               <th>الإجراءات</th>
             </tr>
           </thead>
@@ -99,11 +115,7 @@ export default function DashboardUsers() {
                     </span>
                   </td>
                   <td>{user.created_at ? new Date(user.created_at).toLocaleDateString('ar-SA') : '-'}</td>
-                  <td>
-                    <span className={`${styles.status} ${styles[user.status || 'active']}`}>
-                      {user.status === 'active' ? 'نشط' : 'غير نشط'}
-                    </span>
-                  </td>
+                  <td>{typeof user.count === 'number' ? user.count : '-'}</td>
                   <td>
                     <div className={styles.actions}>
                       <button className={styles.editBtn}>تعديل</button>

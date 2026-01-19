@@ -1,22 +1,16 @@
 import React from "react";
 import styles from "../styles/About.module.css";
 
-import img from "../imgs/about.svg";
-
+// 
 
 export default function About() {
   return (
     <div className={styles.container}>
-      <div className={styles.topImage}></div>  {/* Add this div for the background image */}
-
-      <header className={styles.header}>
-        <h1 className={styles.title}>عن المنصة</h1>
-        <img
-          src={img}
-          alt="About header"
-          className={styles.headerImage}
-        />
-      </header>
+      <section className={styles.topImage}>
+        <div className={styles.heroOverlay}>
+          <h1 className={styles.title}>عن المنصة</h1>
+        </div>
+      </section>
 
       <section className={styles.aboutText}>
         <p>
@@ -42,35 +36,19 @@ export default function About() {
         <h2 className={styles.boardTitle}>مجلس إدارة المنصة</h2>
         <div className={styles.boardMembers}>
           <div className={styles.member}>
-            <img
-              src="https://i.imgur.com/member1.jpg"
-              alt="Member 1"
-              className={styles.memberImage}
-            />
-            <p className={styles.memberName}>فريدة</p>
+            <img src="https://i.imgur.com/IDzQmVg.jpeg" alt="Member 1" className={styles.memberImage} />
+            <p className={styles.memberName}>فريزة</p>
           </div>
           <div className={styles.member}>
-            <img
-              src="https://i.imgur.com/member2.jpg"
-              alt="Member 2"
-              className={styles.memberImage}
-            />
+            <img src="https://i.imgur.com/Ys4Yk7F.jpeg" alt="Member 2" className={styles.memberImage} />
             <p className={styles.memberName}>بسمة</p>
           </div>
           <div className={styles.member}>
-            <img
-              src="https://i.imgur.com/member3.jpg"
-              alt="Member 3"
-              className={styles.memberImage}
-            />
+            <img src="https://i.imgur.com/oKXv6HY.jpeg" alt="Member 3" className={styles.memberImage} />
             <p className={styles.memberName}>عبدالرحمن</p>
           </div>
           <div className={styles.member}>
-            <img
-              src="https://i.imgur.com/member4.jpg"
-              alt="Member 4"
-              className={styles.memberImage}
-            />
+            <img src="https://i.imgur.com/9j1OHxe.jpeg" alt="Member 4" className={styles.memberImage} />
             <p className={styles.memberName}>علي</p>
           </div>
         </div>

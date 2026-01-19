@@ -34,16 +34,17 @@ export default function ReviewProject() {
         title: projectData.title,
         category: projectData.category,
         location: projectData.location,
-        end_date: projectData.end_date,
-        target_amount: parseFloat(projectData.target_amount) || 0,
         description: projectData.description,
+        manager_name: projectData.manager_name || '',
         suggested_amounts: projectData.suggested_amounts || [],
         payment_channels: projectData.payment_channels || [],
         thank_you_message: projectData.thank_you_message || '',
         allow_custom_amount: projectData.allow_custom_amount || false,
         enable_repetition: projectData.enable_repetition || false,
         repetition_type: projectData.repetition_type || '',
-        status: 'active', // نشر المشروع
+        status: 'active',
+        goal_amount: parseFloat(projectData.target_amount) || 0,
+        deadline: projectData.end_date || null,
       };
 
       const formDataToSend = new FormData();
@@ -63,11 +64,8 @@ export default function ReviewProject() {
       });
 
       // إضافة الملفات
-      if (projectData.logo) {
-        formDataToSend.append('logo', projectData.logo);
-      }
       if (projectData.cover_image) {
-        formDataToSend.append('cover_image', projectData.cover_image);
+        formDataToSend.append('image', projectData.cover_image);
       }
 
       console.log('Publishing project with data:', {

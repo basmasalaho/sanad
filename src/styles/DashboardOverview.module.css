@@ -1,13 +1,12 @@
 .overview {
   direction: rtl;
+  padding: 1rem;
 }
 
-.title {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #1f2937;
-  margin-bottom: 2rem;
-}
+.pageHeader { margin-bottom: 0.5rem; }
+.headerTitle { color: #6b7280; font-size: 0.95rem; }
+.breadcrumb { font-weight: 600; color: #111827; }
+.subtitle { margin-top: 0.25rem; }
 
 .loading {
   text-align: center;
@@ -15,6 +14,17 @@
   font-size: 1.25rem;
   color: #6b7280;
 }
+
+.hero {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+.heroTitle { font-size: 2rem; font-weight: 800; color: #111827; }
+.brand { color: #16a34a; }
+.heroSubtitle { color: #6b7280; margin-top: 0.5rem; }
 
 /* Stats Grid */
 .statsGrid {
@@ -66,24 +76,32 @@
   color: #6b7280;
   margin: 0;
 }
+.statNote { font-size: 0.85rem; color: #9ca3af; margin-top: 0.25rem; }
 
-/* Recent Section */
-.recentSection {
-  background: white;
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
+.card { background: #fff; border-radius: 12px; padding: 1rem; border: 1px solid #e5e7eb; }
+.cardHeader { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.cardTitle { font-size: 1.1rem; font-weight: 600; color: #111827; }
 
-.sectionTitle {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #1f2937;
-  margin-bottom: 1.5rem;
-}
+.chartsRow { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.bars { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding: 0.5rem 0; }
+.bar { width: 24px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.barFill { width: 100%; background: #16a34a; border-radius: 6px; }
+.barLabel { font-size: 0.75rem; color: #6b7280; }
+.lineChart { width: 100%; height: 240px; background: #f9fafb; border: 1px dashed #e5e7eb; border-radius: 8px; }
+.chartLegend { display: flex; gap: 1rem; margin-top: 0.5rem; color: #6b7280; }
+.legendItem { display: flex; align-items: center; gap: 6px; }
+.legendDot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+.tableSection { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; }
+.tableHeader { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1rem 0.5rem; }
+.tableTitle { font-size: 1.2rem; font-weight: 600; color: #111827; }
+.filtersRow { display: flex; gap: 0.5rem; align-items: center; }
+.select { border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.4rem 0.6rem; background: #fff; color: #111827; }
+.search { border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.4rem 0.6rem; min-width: 220px; }
 
 .tableContainer {
   overflow-x: auto;
+  padding: 0 1rem 1rem;
 }
 
 .table {
@@ -137,4 +155,19 @@
   padding: 2rem;
   color: #9ca3af;
 }
+
+.statusBadge { padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.85rem; }
+.statusBadge.pending { background: #fff7ed; color: #92400e; }
+.statusBadge.active { background: #ecfdf5; color: #065f46; }
+.statusBadge.completed { background: #e0f2fe; color: #1e40af; }
+.statusBadge.stopped { background: #fee2e2; color: #991b1b; }
+
+.progressBox { display: flex; align-items: center; gap: 0.5rem; }
+.progressBg { width: 160px; height: 8px; background: #e5e7eb; border-radius: 6px; overflow: hidden; }
+.progressFill { height: 100%; background: #16a34a; }
+.progressText { font-size: 0.85rem; color: #6b7280; }
+
+.pagination { display: flex; gap: 6px; padding: 0 1rem 1rem; }
+.pageBtn { border: 1px solid #e5e7eb; background: #fff; border-radius: 6px; padding: 0.3rem 0.6rem; color: #111827; }
+.pageBtn.active { background: #111827; color: #fff; }
 

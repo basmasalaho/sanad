@@ -1,31 +1,52 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { verifyOtp } from "../../features/auth/authSlice";
-import styles from "../../styles/AuthModal.module.css"; // 👈 استيراد module
+import styles from "../../styles/AuthModal.module.css";
 
 export default function VerificationForm({ email, onVerified }) {
   const dispatch = useDispatch();
   const { isLoading } = useSelector((state) => state.auth);
 
-  const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+  const [otp, setOtp] = useState("");
+  const [error, setError] = useState("");
+  const inputRef = useRef(null);
 
-  const handleChange = (value, index) => {
-    const updated = [...otp];
-    updated[index] = value.slice(-1);
-    setOtp(updated);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  const handleOtpChange = (e) => {
+    const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 6);
+    setOtp(value);
+    setError("");
+    if (value.length === 6) {
+      handleVerify();
+    }
+  };
+
+  const handlePaste = (e) => {
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+    setOtp(pasted);
+    setError("");
+    if (pasted.length === 6) {
+      handleVerify();
+    }
   };
 
   const handleVerify = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
+    if (otp.length !== 6 || isLoading) return;
     try {
-      const code = otp.join("");
-      await dispatch(verifyOtp({ email, otp: code })).unwrap();
-      onVerified?.();
-    } catch {
-      alert("❌ كود التحقق غير صحيح");
+      const res = await dispatch(verifyOtp({ email, otp_code: otp })).unwrap();
+      setError("");
+      onVerified?.(res);
+    } catch (err) {
+      const msg = typeof err === "string" ? err : "❌ كود التحقق غير صحيح";
+      setError(msg);
     }
   };
-console.log("SENDING:", { email, otp: otp.join("") });
 
   return (
     <div className={styles.verifyWrapper}>
@@ -33,20 +54,29 @@ console.log("SENDING:", { email, otp: otp.join("") });
         <h3 className={styles.verifyTitle}>أدخل كود التحقق</h3>
 
         <form onSubmit={handleVerify}>
-          <div className={styles.verifyOtpBox}>
-            {otp.map((digit, i) => (
-              <input
-                key={i}
-                type="text"
-                maxLength={1}
-                className={styles.verifyOtpInput}
-                value={digit}
-                onChange={(e) => handleChange(e.target.value, i)}
-              />
-            ))}
+          <div className={styles.verifyOtpBox} onPaste={handlePaste}>
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="\d*"
+              maxLength={6}
+              className={styles.verifyOtpInput}
+              value={otp}
+              onChange={handleOtpChange}
+              ref={inputRef}
+              placeholder="******"
+            />
           </div>
 
-          <button type="submit" disabled={isLoading} className={styles.verifyBtn}>
+          {error && (
+            <div className={styles.errorText}>{error}</div>
+          )}
+
+          <button
+            type="submit"
+            disabled={isLoading || otp.length !== 6}
+            className={styles.verifyBtn}
+          >
             {isLoading ? "جاري التحقق..." : "تسجيل"}
           </button>
 

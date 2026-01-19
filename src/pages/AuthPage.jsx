@@ -8,7 +8,7 @@ import logo from "../imgs/Logomark.svg";
 export default function AuthPage() {
   // view: 'login' | 'register' | 'verify' | 'forgot'
   const [view, setView] = useState("login");
-  const [userIdForOtp, setUserIdForOtp] = useState(null);
+  const [emailForOtp, setEmailForOtp] = useState("");
   const [prefType, setPrefType] = useState("individual"); // remember last type selection
 
   const openRegister = (type = "individual") => {
@@ -21,8 +21,8 @@ export default function AuthPage() {
     setView("login");
   };
 
-  const openVerify = (user_id) => {
-    setUserIdForOtp(user_id);
+  const openVerify = (email) => {
+    setEmailForOtp(email);
     setView("verify");
   };
 
@@ -49,22 +49,21 @@ export default function AuthPage() {
             />
           )}
 
-          {view === "register" && (
-            <RegisterForm
-              onSwitch={() => openLogin(prefType)}
-              onNeedVerify={(user_id) => openVerify(user_id)}
-              defaultType={prefType}
-              openLogin={openLogin}
-            />
+        {view === "register" && (
+          <RegisterForm
+            onSwitch={() => openLogin(prefType)}
+            onNeedVerify={(email) => openVerify(email)}
+            defaultType={prefType}
+            openLogin={openLogin}
+          />
           )}
 
-          {view === "verify" && (
-            <VerificationForm
-              userId={userIdForOtp}
-              onVerified={() => openLogin()}
-              onBackToLogin={() => openLogin()}
-            />
-          )}
+        {view === "verify" && (
+          <VerificationForm
+            email={emailForOtp}
+            onVerified={() => openLogin()}
+          />
+        )}
 
           {view === "forgot" && (
             <ForgotPasswordForm onBack={() => setView("login")} />

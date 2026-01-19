@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import styles from '../styles/Partners.module.css';
 import usersicon from '../imgs/users-icon.svg';
+import { API_BASE } from '../config/api';
 
 export default function Partners() {
   const [partners, setPartners] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('https://prog2025.goldyol.com/api/organizations', {
+    fetch(`${API_BASE}/organizations`, {
       headers: { Accept: 'application/json' },
+      credentials: import.meta.env.DEV ? 'same-origin' : 'include',
     })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);

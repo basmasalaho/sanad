@@ -1,35 +1,16 @@
 .container {
-  max-width: 1100px;
-  margin: 2rem auto 4rem;
-  padding: 0 1rem;
+  max-width: 1628px;
+  margin: 2rem auto;
+  padding: 0 2rem;
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   color: #333;
   direction: rtl;
 }
 
-.header {
-  position: relative;
-  border-radius: 15px;
-  overflow: hidden;
-  margin-bottom: 2rem;
-}
-
-.headerImage {
-  width: 100%;
-  height: 250px;
-  object-fit: cover;
-  filter: brightness(0.6);
-  border-radius: 15px;
-}
-
 .title {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  color: white;
-  font-size: 2rem;
-  font-weight: 700;
-  z-index: 2;
+  color: #fff;
+  font-size: 2.25rem;
+  font-weight: 800;
 }
 
 .aboutText {
@@ -61,19 +42,18 @@
 }
 
 .boardMembers {
-  display: flex;
-  gap: 1.5rem;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.25rem;
 }
 
 .member {
-  width: 150px;
+  width: 100%;
   text-align: center;
 }
 
 .memberImage {
-  width: 150px;
+  width: 100%;
   height: 150px;
   border-radius: 15px;
   object-fit: cover;
@@ -87,21 +67,29 @@
 }
 
 .topImage {
-  background-image: url('../imgs/Footer.svg'); /* adjust path if needed */
+  background-image: url('../imgs/about.svg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   border-radius: 1rem;
-  width: 100%; /* make full width responsive */
-  max-width: 1628px; /* max width as in example */
-  height: 554px;
-  color: white;
+  width: 100%;
+  height: 360px;
+  color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: right;
-  margin: 1rem auto 2rem auto;
+  margin: 6rem auto 2rem auto;
   overflow: hidden;
   box-sizing: border-box;
-  padding-top: 3rem;
+}
+
+.heroOverlay {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.25) 60%, rgba(0,0,0,0.15) 100%);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 2rem;
 }

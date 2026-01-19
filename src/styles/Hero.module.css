@@ -5,45 +5,40 @@
 }
 
 .hero {
-  /* position: relative; */
-  background-image: url('../imgs/Hero.svg'); /* Replace with your image filename */
+  background-image: url('../imgs/Hero.svg');
   background-size: cover;
   background-position: center;
   border-radius: 1rem;
-  width: 1300px; /* fixed width */
-  height: 400px; /* reduced height */
+  width: 100%;
+  max-width: 1628px;
+  min-height: 400px;
   color: white;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  margin: 0 auto; /* center horizontally */
+  margin: 6rem auto 2rem;
   overflow: hidden;
-  box-sizing: border-box; /* ensure padding and border included in width */
-  margin-left: 6rem;
-  margin-top: 8rem;
+  box-sizing: border-box;
 }
 
 .overlay {
-  background-color: rgba(0, 0, 0, 0.7); /* dark transparent overlay */
-  padding: 2rem;
+  background-color: rgba(0, 0, 0, 0.55);
+  padding: 3rem 2rem;
   border-radius: 1rem;
-  max-width:  1300px;
-  height: 400px;
-  width: 100%;
+  width: 96%;
   box-sizing: border-box;
 }
 
 h1 {
-  font-size: 2.5rem;
+  font-size: 2.25rem;
   font-weight: bold;
-  margin-bottom: 2rem;
-  margin-top: 4.5rem;
+  margin-bottom: 1rem;
 }
 
 p {
-  font-size: 1.25rem;
-  margin-bottom: 3rem;
+  font-size: 1.125rem;
+  margin-bottom: 2rem;
 }
 
 .highlight {
@@ -75,7 +70,6 @@ p {
 } */
 
 .btnSecondary {
-
   background-color: var(--color-primary);
   border: none;
   width: 180px;

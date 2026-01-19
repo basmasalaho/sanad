@@ -1,12 +1,29 @@
 import axios from 'axios';
-
-const API_URL = 'https://prog2025.goldyol.com/api';
+import { API_BASE } from '../config/api';
 
 const instance = axios.create({
-  baseURL: API_URL,
+  baseURL: API_BASE,
   headers: {
-    'Content-Type': 'application/json',
+    'Accept': 'application/json',
   },
+  withCredentials: true, // مهم للـ Sanctum cookies إذا كنا نعتمد عليها، لكننا سنعتمد على التوكن
 });
+
+// إضافة interceptor لإضافة التوكن لكل الطلبات
+instance.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers['Authorization'] = `Bearer ${token}`;
+    }
+    if (config.data instanceof FormData) {
+      delete config.headers['Content-Type'];
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 export default instance;

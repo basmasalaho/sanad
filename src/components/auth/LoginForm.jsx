@@ -2,31 +2,36 @@ import React, { useState } from "react";
 import styles from "../../styles/AuthModal.module.css";
 import { useDispatch } from "react-redux";
 import { loginUser } from "../../features/auth/authSlice";
+import { useNavigate } from "react-router-dom";
 
-export default function LoginForm({ onSwitch, openRegister, onSuccess, defaultType = "individual", goToForgot }) {
+export default function LoginForm({ openRegister, onSuccess, defaultType = "individual", goToForgot }) {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [type, setType] = useState(defaultType);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
- const handleLogin = async (e) => {
-  e.preventDefault();
-  setLoading(true);
-  try {
-    await dispatch(loginUser({ email, password })).unwrap();
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      const result = await dispatch(loginUser({ email, password })).unwrap();
+      const loggedInUser = result.user || result;
 
-    // 🎯 رجوع للصفحة الرئيسية بعد تسجيل دخول ناجح
-    window.location.href = "/";
+      if (loggedInUser.user_type === "admin") {
+        navigate("/dashboard");
+      } else {
+        navigate("/");
+      }
 
-    onSuccess?.();
-
-  } catch (err) {
-    alert(err || "فشل تسجيل الدخول");
-  } finally {
-    setLoading(false);
-  }
-};
+      onSuccess?.();
+    } catch (err) {
+      alert(err || "فشل تسجيل الدخول");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className={styles.card}>

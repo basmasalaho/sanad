@@ -37,11 +37,9 @@ export default function RegisterForm({ onNeedVerify, openLogin }) {
         type,
       };
 
-      const res = await dispatch(registerUser(payload)).unwrap();
+      await dispatch(registerUser(payload)).unwrap();
 
-      const user_id = res.user_id || res.user?.id;
-      onNeedVerify?.(user_id);
-
+      onNeedVerify?.(formData.email);
     } catch (err) {
       alert(err || "فشل التسجيل");
     } finally {

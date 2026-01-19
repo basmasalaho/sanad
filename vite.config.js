@@ -1,27 +1,34 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import process from 'node:process'
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    proxy: {
-      '/api': {
-        target: 'https://prog2025.goldyol.com',
-        changeOrigin: true,
-        secure: true,
-        rewrite: (path) => path.replace(/^\/api/, '/api'),
-        configure: (proxy, _options) => {
-          proxy.on('error', (err, _req, _res) => {
-            console.log('proxy error', err);
-          });
-          proxy.on('proxyReq', (proxyReq, req, _res) => {
-            console.log('Sending Request to the Target:', req.method, req.url);
-          });
-          proxy.on('proxyRes', (proxyRes, req, _res) => {
-            console.log('Received Response from the Target:', proxyRes.statusCode, req.url);
-          });
-        },
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  // Use local Laravel by default in dev; allow override with VITE_PROXY_TARGET
+  const proxyTarget = env.VITE_PROXY_TARGET || 'http://127.0.0.1:8000';
+  const isHttps = proxyTarget.startsWith('https://');
+  return {
+    plugins: [react()],
+    server: {
+      proxy: {
+        '/api': {
+          target: proxyTarget,
+          changeOrigin: true,
+          secure: isHttps,
+          rewrite: (path) => path.replace(/^\/api/, '/api'),
+          configure: (proxy) => {
+            proxy.on('error', (err, req) => {
+              console.log('proxy error', err?.message, req?.url);
+            });
+            proxy.on('proxyReq', (proxyReq, req) => {
+              console.log('[proxyReq]', req.method, req.url, '->', proxyTarget);
+            });
+            proxy.on('proxyRes', (proxyRes, req) => {
+              console.log('[proxyRes]', proxyRes.statusCode, req.url);
+            });
+          },
+        }
       }
     }
   }

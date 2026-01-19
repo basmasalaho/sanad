@@ -1,83 +1,33 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { getProjects } from "../api/projects";
 import styles from "../styles/Projects.module.css";
 import Footer from "../components/Footer";
+import QuickDonateModal from "../components/QuickDonateModal";
+
+function resolveImage(project) {
+  if (project.image_path) {
+    const path = project.image_path.startsWith('projects') ? `/storage/${project.image_path}` : project.image_path;
+    return `${window.location.origin}${path.startsWith('/') ? '' : '/'}${path}`;
+  }
+  return project.image || '';
+}
 
 export default function Projects() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [donateForProject, setDonateForProject] = useState(null);
+  const navigate = useNavigate();
+  const user = useSelector((state) => state.auth.user);
 
-  // ====== بيانات افتراضية بنفس الموجود في الصورة ======
-  const fallbackProjects = [
-    {
-      id: 1,
-      title: "الوقف الخيري (صدقة جارية)",
-      description:
-        "مبادرة تهدف إلى بناء استثمار دائم للصدقة الجارية، من خلال تجميع مبلغ لبناء أوقاف يعود ريعها إلى دعم الفقراء والمحتاجين.",
-      image: "https://i.imgur.com/IDzQmVg.jpeg",
-    },
-    {
-      id: 2,
-      title: "المساعدة في ترميم المدن",
-      description:
-        "مبادرة تهدف إلى إعادة تأهيل وترميم المباني والبنية التحتية المتضررة في شمال سوريا بمبلغ $3000 شهرياً.",
-      image: "https://i.imgur.com/Ys4Yk7F.jpeg",
-    },
-    {
-      id: 3,
-      title: "كفالة مرضى السرطان",
-      description:
-        "مبادرة تهدف إلى دعم مرضى السرطان في سوريا بمبلغ $2000 شهرياً لتأمين جزء من العلاج والأدوية اللازمة.",
-      image: "https://i.imgur.com/oKXv6HY.jpeg",
-    },
-    {
-      id: 4,
-      title: "كفالة مدرسة",
-      description:
-        "مبادرة تهدف إلى دعم تشغيل مدرسة في شمال سوريا بمبلغ $1500 شهرياً لتأمين رواتب المعلمين والمستلزمات المدرسية.",
-      image: "https://i.imgur.com/9j1OHxe.jpeg",
-    },
-    {
-      id: 5,
-      title: "كفالة أيتام",
-      description:
-        "مبادرة تهدف إلى كفالة الأطفال الأيتام في شمال سوريا بمبلغ $1000 شهرياً لتأمين التعليم والرعاية الصحية.",
-      image: "https://i.imgur.com/vA8Plnu.jpeg",
-    },
-    {
-      id: 6,
-      title: "زكاة أموالك",
-      description:
-        "ساهم بزكاتك لإيصالها للمستحقين ضمن المجتمع المحتاج في المناطق المتضررة.",
-      image: "https://i.imgur.com/7YtVJj2.png",
-    },
-    {
-      id: 7,
-      title: "زكاة بضاعتك",
-      description: "ساهم بزكاة بضاعتك لتصل للمستحقين ضمن المجتمع المحتاج.",
-      image: "https://i.imgur.com/7YtVJj2.png",
-    },
-    {
-      id: 8,
-      title: "فك كربة",
-      description:
-        "مبادرة تهدف إلى فك كرب المحكومين بالسجن ضمن ديون مالية صغيرة بمبلغ $1500 شهرياً.",
-      image: "https://i.imgur.com/0o2Qgp1.jpeg",
-    },
-  ];
-
-  // ====== جلب من API ======
   useEffect(() => {
-    axios
-      .get("https://prog2025.goldyol.com/api/projects")
-      .then((res) => {
-        if (res.data?.data?.length > 0) {
-          setProjects(res.data.data);
-        } else {
-          setProjects(fallbackProjects);
-        }
+    getProjects()
+      .then((data) => {
+        const list = Array.isArray(data?.data) ? data.data : Array.isArray(data) ? data : [];
+        setProjects(list);
       })
-      .catch(() => setProjects(fallbackProjects))
+      .catch(() => setProjects([]))
       .finally(() => setLoading(false));
   }, []);
 
@@ -96,33 +46,90 @@ export default function Projects() {
       </p>
 
       <div className={styles["projects-grid"]}>
-        {projects.slice(0, 5).map((project) => (
-          <Card key={project.id} project={project} />
+        {(projects || []).slice(0, 5).map((project) => (
+          <Card
+            key={project.id}
+            project={project}
+            disabled={!user}
+            onDonate={(p) => {
+              if (!user) {
+                navigate('/auth');
+              } else {
+                setDonateForProject(p);
+              }
+            }}
+            onView={(p) => {
+              if (!user) {
+                navigate('/auth');
+              } else {
+                navigate(`/projects/${p.id}`);
+              }
+            }}
+          />
         ))}
       </div>
 
       <div className={styles["projects-grid"]}>
-        {projects.slice(5, 10).map((project) => (
-          <Card key={project.id} project={project} />
+        {(projects || []).slice(5, 10).map((project) => (
+          <Card
+            key={project.id}
+            project={project}
+            disabled={!user}
+            onDonate={(p) => {
+              if (!user) {
+                navigate('/auth');
+              } else {
+                setDonateForProject(p);
+              }
+            }}
+            onView={(p) => {
+              if (!user) {
+                navigate('/auth');
+              } else {
+                navigate(`/projects/${p.id}`);
+              }
+            }}
+          />
         ))}
       </div>
 
       <Footer />
+      {donateForProject && (
+        <QuickDonateModal
+          onClose={() => setDonateForProject(null)}
+          projectId={donateForProject.id}
+        />
+      )}
     </div>
   );
   
 }
 
-function Card({ project }) {
-  const descriptionLines = project.description.split("،").map(line => line.trim());
-
-  const targetAmount = 1500;
-  const currentAmount = 1200;
-  const progressPercent = Math.min((currentAmount / targetAmount) * 100, 100);
+function Card({ project, onDonate, onView, disabled }) {
+  const descriptionLines = String(project.description || '').split("،").map(line => line.trim()).filter(Boolean);
+  const targetAmount = Number(project.goal_amount || 0);
+  const currentAmount = Number(project.raised_amount || project.collected_amount || 0);
+  const progressPercent = targetAmount > 0 ? Math.min((currentAmount / targetAmount) * 100, 100) : 0;
+  const saveProject = () => {
+    try {
+      const key = 'savedProjects';
+      const saved = JSON.parse(localStorage.getItem(key) || '[]');
+      const exists = saved.some(p => p.id === project.id);
+      const payload = {
+        id: project.id,
+        title: project.title,
+        image_path: project.image_path,
+        description: project.description,
+      };
+      const next = exists ? saved.filter(p => p.id !== project.id) : [payload, ...saved];
+      localStorage.setItem(key, JSON.stringify(next));
+      alert(exists ? 'تمت الإزالة من المحفوظات' : 'تمت الإضافة إلى المحفوظات');
+    } catch { void 0; }
+  };
 
   return (
     <div className={styles.card}>
-      <img src={project.image} alt={project.title} />
+      <img src={resolveImage(project)} alt={project.title} />
 
       <h3 className={styles["card-title"]}>{project.title}</h3>
 
@@ -132,22 +139,24 @@ function Card({ project }) {
         ))}
       </div>
 
-      <p className={styles["card-amount"]}>المبلغ المطلوب: ${targetAmount}</p>
+      {targetAmount > 0 && (
+        <p className={styles["card-amount"]}>المبلغ المطلوب: ${targetAmount}</p>
+      )}
 
-      <div className={styles["progress-bar-bg"]}>
+      <div className={styles["progress-bg"]}>
         <div
-          className={styles["progress-bar-fill"]}
+          className={styles["progress-fill"]}
           style={{ width: `${progressPercent}%` }}
         ></div>
       </div>
 
-      <div className={styles["buttons-container"]}>
-        <button className={styles["button-donate"]}>تبرع</button>
-        <button className={styles["button-view"]}>عرض</button>
+      <div className={styles["buttons"]}>
+        <button className={`${styles["btn"]} ${styles["button-donate"]}`} onClick={() => onDonate?.(project)} disabled={disabled}>تبرع</button>
+        <button className={`${styles["btn"]} ${styles["button-view"]}`} onClick={() => onView?.(project)} disabled={disabled}>عرض</button>
+        <button className={`${styles["btn"]}`} onClick={saveProject} disabled={false}>حفظ</button>
       </div>
       
     </div>
- 
   );
   
 }

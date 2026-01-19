@@ -1,12 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { createProject } from '../../api/projects';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { createProject, updateProject } from '../../api/projects';
 import styles from '../../styles/CreateProject.module.css';
 
 export default function CreateProject() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const editingProject = location.state?.project || null;
+  const editMode = Boolean(location.state?.editMode && editingProject?.id);
   const [formData, setFormData] = useState({
     title: '',
+    manager_name: '',
     category: '',
     location: '',
     end_date: '',
@@ -26,6 +30,28 @@ export default function CreateProject() {
   const [logoPreview, setLogoPreview] = useState(null);
   const [coverPreview, setCoverPreview] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (editMode && editingProject) {
+      setFormData(prev => ({
+        ...prev,
+        title: editingProject.title || '',
+        manager_name: editingProject.manager_name || '',
+        description: editingProject.description || '',
+        category: editingProject.category || editingProject.category_name || prev.category || '',
+        location: editingProject.location || prev.location || '',
+        target_amount: String(editingProject.goal_amount || ''),
+        end_date: editingProject.deadline ? new Date(editingProject.deadline).toISOString().slice(0, 10) : '',
+        // الحفاظ على بقية الحقول الافتراضية
+      }));
+      if (editingProject.image_path && !coverPreview) {
+        const path = editingProject.image_path.startsWith('projects') ? `/storage/${editingProject.image_path}` : editingProject.image_path;
+        const base = window.location.origin;
+        const url = `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+        setCoverPreview(url);
+      }
+    }
+  }, [editMode, editingProject, coverPreview]);
 
   // حساب نسبة الإكمال
   const calculateProgress = () => {
@@ -96,8 +122,7 @@ export default function CreateProject() {
   const handleSubmit = async (e, publish = false) => {
     e.preventDefault();
     
-    if (publish) {
-      // إذا كان النشر، الانتقال إلى صفحة المراجعة
+    if (!editMode && publish) {
       navigate('/dashboard/projects/review', {
         state: {
           projectData: {
@@ -113,52 +138,37 @@ export default function CreateProject() {
     // حفظ فقط
     setLoading(true);
     try {
-      const submitData = {
-        title: formData.title,
-        category: formData.category,
-        location: formData.location,
-        end_date: formData.end_date,
-        target_amount: parseFloat(formData.target_amount),
-        description: formData.description,
-        suggested_amounts: formData.suggested_amounts,
-        payment_channels: formData.payment_channels,
-        thank_you_message: formData.thank_you_message,
-        allow_custom_amount: formData.allow_custom_amount,
-        enable_repetition: formData.enable_repetition,
-        repetition_type: formData.repetition_type,
-        status: 'pending',
-      };
-
       const formDataToSend = new FormData();
-      
-      Object.keys(submitData).forEach(key => {
-        if (Array.isArray(submitData[key])) {
-          formDataToSend.append(key, JSON.stringify(submitData[key]));
-        } else if (typeof submitData[key] === 'boolean') {
-          formDataToSend.append(key, submitData[key] ? '1' : '0');
-        } else {
-          formDataToSend.append(key, submitData[key]);
+      formDataToSend.append('title', formData.title);
+      if (formData.manager_name) formDataToSend.append('manager_name', formData.manager_name);
+      if (formData.description) formDataToSend.append('description', formData.description);
+      formDataToSend.append('goal_amount', parseFloat(formData.target_amount || 0));
+      if (formData.end_date) formDataToSend.append('deadline', formData.end_date);
+      if (formData.cover_image) formDataToSend.append('image', formData.cover_image);
+
+      if (editMode && editingProject?.id) {
+        if (publish) {
+          formDataToSend.append('status', 'approved');
         }
-      });
-
-      if (formData.logo) {
-        formDataToSend.append('logo', formData.logo);
+        await updateProject(editingProject.id, formDataToSend);
+      } else {
+        await createProject(formDataToSend);
       }
-      if (formData.cover_image) {
-        formDataToSend.append('cover_image', formData.cover_image);
-      }
-
-      const response = await createProject(formDataToSend);
-      
-      if (response) {
-        alert('تم حفظ المشروع بنجاح');
-        navigate('/dashboard/projects', { 
-          state: { refresh: true } 
-        });
-      }
+      alert('تم حفظ المشروع بنجاح');
+      navigate('/dashboard/projects', { state: { refresh: true } });
     } catch (error) {
       console.error('Error saving project:', error);
-      alert('حدث خطأ أثناء حفظ المشروع. يرجى المحاولة مرة أخرى.');
+      const status = error.response?.status;
+      const msg = error.response?.data?.message || error.message;
+      if (status === 401) {
+        alert('يرجى تسجيل الدخول أولاً. لا يمكن حفظ التعديلات بدون صلاحية.');
+      } else if (status === 403) {
+        alert('ليس لديك صلاحية لتعديل هذا المشروع. يرجى استخدام حساب الأدمن أو مالك المشروع.');
+      } else if (status >= 500) {
+        alert('خطأ بالخادم أثناء حفظ المشروع. حاول لاحقاً.');
+      } else {
+        alert(`حدث خطأ أثناء حفظ المشروع: ${msg || 'يرجى المحاولة مرة أخرى.'}`);
+      }
     } finally {
       setLoading(false);
     }
@@ -232,6 +242,17 @@ export default function CreateProject() {
                     required
                   />
                 </div>
+              </div>
+
+              <div className={styles.formGroup}>
+                <label>اسم مدير المشروع</label>
+                <input
+                  type="text"
+                  name="manager_name"
+                  value={formData.manager_name}
+                  onChange={handleInputChange}
+                  placeholder="اسم المدير المسؤول"
+                />
               </div>
 
               <div className={styles.formGroup}>

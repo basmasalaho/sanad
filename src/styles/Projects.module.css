@@ -122,20 +122,27 @@
 
 .projects-title {
   margin-top: 8rem;
-  text-align: right; /* لمحاذاة النص لليمين */
+  text-align: center;
   font-weight: 600;
   font-size: 1.5rem;
   margin-bottom: 0.5rem;
   color: var(--color-gray);
   border: 2px solid black;
-  border-radius: 10rem; /* حواف مستديرة */
-  display: inline-block; /* لتصغير العرض حسب النص */
+  border-radius: 10rem;
+  display: block;
   padding: 0 8px;
- /* لمحاذاة العنصر نفسه لليمين */
+  max-width: max-content;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .projects-subtitle {
-  text-align: right; /* align text to the right */
+  text-align: center;
   margin-bottom: 2.5rem;
   color: var(--color-gray);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

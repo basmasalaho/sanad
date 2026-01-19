@@ -1,28 +1,43 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../imgs/Logomark.svg";
 import styles from "../styles/Navbar.module.css";
 import LoginModal from "./auth/LoginForm";
+import { useSelector } from "react-redux";
 
 export default function Navbar() {
   const [showLogin, setShowLogin] = useState(false);
+  const navigate = useNavigate();
+  const user = useSelector((state) => state.auth.user);
 
   return (
     <>
       <nav className={`${styles.navbar}`}>
         <div className="flex items-center space-x-2">
-          <Link
-            to="/dashboard"
-            className={styles.dashboardButton}
-          >
-            لوحة التحكم
-          </Link>
-          <Link
-            to="/auth"
-          className={`${styles.loginButton}`}
-         >
-            تسجيل الدخول
-          </Link>
+          {user?.user_type === 'admin' && (
+            <Link
+              to="/dashboard"
+              className={styles.dashboardButton}
+            >
+              لوحة التحكم
+            </Link>
+          )}
+          {!user ? (
+            <Link
+              to="/auth"
+              className={`${styles.loginButton}`}
+            >
+              تسجيل الدخول
+            </Link>
+          ) : (
+            <button
+              className={styles.userButton}
+              onClick={() => navigate('/profile')}
+            >
+              <span className={styles.userAvatar}>👤</span>
+              <span className={styles.userName}>{user.name || user.email || 'حسابي'}</span>
+            </button>
+          )}
            
         </div>
         <ul className={styles.navList}>
@@ -32,7 +47,12 @@ export default function Navbar() {
           <li><Link to="/contact">تواصل معنا</Link></li>
         </ul>
         <img src={logo} alt="logo" />
-        <span className="font-semibold text-lg mr-16">تبرع</span>
+        <button
+          className={styles.donateCta}
+          onClick={() => navigate('/projects')}
+        >
+          تبرع الآن
+        </button>
       </nav>
 
       {/* 🔹 عرض المودال عند الضغط على تسجيل الدخول */}

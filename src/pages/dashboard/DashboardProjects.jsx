@@ -164,7 +164,7 @@ export default function DashboardProjects() {
     if (filteredAndSortedProjects.length > 0 && itemsPerPage > filteredAndSortedProjects.length) {
       setItemsPerPage(Math.min(50, Math.max(10, filteredAndSortedProjects.length)));
     }
-  }, [filteredAndSortedProjects.length]);
+  }, [filteredAndSortedProjects.length, itemsPerPage]);
 
   // إعادة تعيين الصفحة عند تغيير الفلتر
   useEffect(() => {
@@ -201,12 +201,21 @@ export default function DashboardProjects() {
   };
 
   const getProgress = (project) => {
-    const collected = project.collected_amount || project.collectedAmount || 0;
-    const target = project.target_amount || project.targetAmount || project.required_amount || 0;
+    const collected = Number(project.raised_amount || project.collected_amount || project.collectedAmount || 0);
+    const target = Number(project.goal_amount || project.target_amount || project.targetAmount || project.required_amount || 0);
     if (target > 0) {
       return Math.min(100, Math.round((collected / target) * 100));
     }
     return 0;
+  };
+
+  const resolveImage = (p) => {
+    const path = p?.image_path || '';
+    if (!path) return '';
+    if (path.startsWith('http')) return path;
+    const normalized = path.startsWith('projects') ? `/storage/${path}` : path;
+    const base = window.location.origin;
+    return `${base}${normalized.startsWith('/') ? '' : '/'}${normalized}`;
   };
 
   if (loading) {
@@ -314,7 +323,9 @@ export default function DashboardProjects() {
             <thead>
               <tr>
                 <th>#</th>
+                <th>صورة</th>
                 <th>المشروع</th>
+                <th>مدير المشروع</th>
                 <th>الفئة</th>
                 <th>المبلغ المجمع</th>
                 <th>الحالة</th>
@@ -331,10 +342,22 @@ export default function DashboardProjects() {
                   return (
                     <tr key={project.id}>
                       <td>#{String(globalIndex).padStart(2, '0')}</td>
+                      <td>
+                        {project.image_path ? (
+                          <img
+                            src={resolveImage(project)}
+                            alt={project.title || 'صورة المشروع'}
+                            style={{ width: 48, height: 32, objectFit: 'cover', borderRadius: 4, border: '1px solid #e5e7eb' }}
+                          />
+                        ) : (
+                          <span style={{ color: '#9ca3af' }}>لا توجد</span>
+                        )}
+                      </td>
                       <td className={styles.projectName}>{project.title || project.name || 'غير محدد'}</td>
+                      <td>{project.manager_name || 'غير محدد'}</td>
                       <td>{project.category || project.category_name || 'عام'}</td>
                       <td className={styles.amount}>
-                        {(project.collected_amount || project.collectedAmount || 0)}$
+                        {Number(project.raised_amount || project.collected_amount || project.collectedAmount || 0)}$
                       </td>
                       <td>
                         <span className={`${styles.statusBadge} ${statusInfo.class}`}>
@@ -368,8 +391,10 @@ export default function DashboardProjects() {
                               <button 
                                 className={styles.menuItem}
                                 onClick={() => {
+                                  navigate(`/dashboard/projects/${project.id}`, {
+                                    state: { project }
+                                  });
                                   setSelectedProject(null);
-                                  // TODO: عرض تفاصيل المشروع
                                 }}
                               >
                                 عرض
@@ -377,8 +402,10 @@ export default function DashboardProjects() {
                               <button 
                                 className={styles.menuItem}
                                 onClick={() => {
+                                  navigate('/dashboard/projects/create', {
+                                    state: { project, editMode: true }
+                                  });
                                   setSelectedProject(null);
-                                  // TODO: فتح نموذج التعديل
                                 }}
                               >
                                 تعديل
@@ -386,6 +413,7 @@ export default function DashboardProjects() {
                               <button 
                                 className={`${styles.menuItem} ${styles.deleteItem}`}
                                 onClick={() => {
+                                  setSelectedProject(project);
                                   setShowDeleteModal(true);
                                 }}
                               >
