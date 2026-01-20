@@ -7,20 +7,29 @@ export default function VerificationForm({ email, onVerified }) {
   const dispatch = useDispatch();
   const { isLoading } = useSelector((state) => state.auth);
 
-  const [otp, setOtp] = useState("");
+  const [otpArr, setOtpArr] = useState(["", "", "", "", "", ""]);
   const [error, setError] = useState("");
-  const inputRef = useRef(null);
+  const inputsRef = useRef([]);
 
   useEffect(() => {
-    inputRef.current?.focus();
+    inputsRef.current?.[0]?.focus();
   }, []);
 
-  const handleOtpChange = (e) => {
-    const value = e.target.value.replace(/[^0-9]/g, "").slice(0, 6);
-    setOtp(value);
+  const handleChangeAt = (idx, val) => {
+    const digit = String(val || "").replace(/\D/g, "").slice(0, 1);
+    setOtpArr((prev) => {
+      const next = [...prev];
+      next[idx] = digit;
+      return next;
+    });
     setError("");
-    if (value.length === 6) {
-      handleVerify();
+    if (digit && idx < 5) {
+      inputsRef.current[idx + 1]?.focus();
+    }
+    const all = [...otpArr];
+    all[idx] = digit;
+    if (all.every((d) => d && d.length === 1)) {
+      handleVerifyValue(all.join(""));
     }
   };
 
@@ -28,24 +37,34 @@ export default function VerificationForm({ email, onVerified }) {
     const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
     if (!pasted) return;
     e.preventDefault();
-    setOtp(pasted);
+    const arr = pasted.split("").slice(0, 6);
+    setOtpArr((prev) => {
+      const next = [...prev];
+      for (let i = 0; i < 6; i++) next[i] = arr[i] || "";
+      return next;
+    });
     setError("");
-    if (pasted.length === 6) {
-      handleVerify();
+    if (arr.length === 6) {
+      handleVerifyValue(arr.join(""));
     }
   };
 
-  const handleVerify = async (e) => {
-    if (e) e.preventDefault();
-    if (otp.length !== 6 || isLoading) return;
+  const handleVerifyValue = async (value) => {
+    if (value.length !== 6 || isLoading) return;
     try {
-      const res = await dispatch(verifyOtp({ email, otp_code: otp })).unwrap();
+      const res = await dispatch(verifyOtp({ email, otp_code: value })).unwrap();
       setError("");
       onVerified?.(res);
     } catch (err) {
       const msg = typeof err === "string" ? err : "❌ كود التحقق غير صحيح";
       setError(msg);
     }
+  };
+
+  const handleVerify = async (e) => {
+    if (e) e.preventDefault();
+    const value = otpArr.join("");
+    await handleVerifyValue(value);
   };
 
   return (
@@ -55,17 +74,32 @@ export default function VerificationForm({ email, onVerified }) {
 
         <form onSubmit={handleVerify}>
           <div className={styles.verifyOtpBox} onPaste={handlePaste}>
-            <input
-              type="text"
-              inputMode="numeric"
-              pattern="\d*"
-              maxLength={6}
-              className={styles.verifyOtpInput}
-              value={otp}
-              onChange={handleOtpChange}
-              ref={inputRef}
-              placeholder="******"
-            />
+            {[0,1,2,3,4,5].map((i) => (
+              <input
+                key={i}
+                type="text"
+                inputMode="numeric"
+                pattern="\d*"
+                maxLength={1}
+                className={styles.verifyOtpInput}
+                value={otpArr[i]}
+                onChange={(e) => handleChangeAt(i, e.target.value)}
+                ref={(el) => (inputsRef.current[i] = el)}
+                onKeyDown={(e) => {
+                  if (e.key === "Backspace" && !otpArr[i] && i > 0) {
+                    inputsRef.current[i - 1]?.focus();
+                  }
+                  if (e.key === "ArrowLeft" && i > 0) {
+                    inputsRef.current[i - 1]?.focus();
+                    e.preventDefault();
+                  }
+                  if (e.key === "ArrowRight" && i < 5) {
+                    inputsRef.current[i + 1]?.focus();
+                    e.preventDefault();
+                  }
+                }}
+              />
+            ))}
           </div>
 
           {error && (
@@ -74,7 +108,7 @@ export default function VerificationForm({ email, onVerified }) {
 
           <button
             type="submit"
-            disabled={isLoading || otp.length !== 6}
+            disabled={isLoading || otpArr.some((d) => !d)}
             className={styles.verifyBtn}
           >
             {isLoading ? "جاري التحقق..." : "تسجيل"}
